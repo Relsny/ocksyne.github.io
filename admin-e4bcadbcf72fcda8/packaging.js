@@ -38,6 +38,7 @@
     bienvenue: 'Server Members',
     reactroles: 'Server Members (pour l’auto-rôle)',
     verif: 'Server Members, Message Content (pour lire et supprimer les codes tapés)',
+    tickets: 'Message Content (pour que le transcript contienne le texte des messages)',
     logs: 'Server Members, Message Content',
     moderation: 'Server Members',
     warns: 'Server Members',
@@ -278,6 +279,20 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'tickets'
+        ? `<ol>
+<li>Dans le portail Discord (onglet Bot, section Privileged Gateway Intents), activez l’intent <b>Message Content</b>. Sans lui, le bot fonctionne mais le texte des messages est vide dans les transcripts. Le module n’a pas besoin de Server Members.</li>
+<li>Donnez au bot les permissions <b>Gérer les salons</b> (il crée et supprime les salons de tickets), Voir le salon, Envoyer des messages, Intégrer des liens, Joindre des fichiers (le transcript) et Voir les anciens messages. Le bot ne peut donner à un ticket que des droits qu’il possède lui-même.</li>
+<li>Un membre qui peut gérer le serveur tape <b>/ticket setup</b> et colle l’<b>identifiant du salon</b> du panneau dans l’option « salon » (Discord : Paramètres, Avancés, Mode développeur ; puis clic droit sur le salon, Copier l’identifiant du salon). La mention du salon ou son lien fonctionnent aussi. Cette commande ne remplace ni <b>/setup</b> ni <b>/change</b> du module Vérification : les deux modules cohabitent.</li>
+<li>Le panneau de configuration s’ouvre (vous seul le voyez) et se met à jour sur place : titre, description, couleur, image facultative (photo ou GIF, 8 Mo maximum), affichage en boutons ou en menu déroulant, <b>Catégories</b> (jusqu’à 25, chacune avec un emoji, un nom et une description : aide, signalement, partenariat… à ajouter, modifier, déplacer ou supprimer), <b>Staff &amp; salons</b>, <b>Fermeture &amp; options</b>, Aperçu et Vérifier.</li>
+<li>Dans <b>Staff &amp; salons</b>, choisissez au moins un rôle du staff (il voit tous les tickets), la catégorie de salons où créer les tickets (facultatif), le <b>salon des transcripts</b> (obligatoire : il reçoit le transcript de chaque ticket fermé et le journal) et le modèle de nom des salons ({numero}, {pseudo}, {categorie} ; par défaut ticket-{numero}, soit ticket-0001).</li>
+<li>Dans <b>Fermeture &amp; options</b>, choisissez ce qui arrive à un ticket fermé : <b>supprimé</b> (le transcript est conservé) ou <b>archivé</b> (salon verrouillé, renommé archive-…, déplaçable dans une catégorie d’archives, que le staff peut rouvrir ou supprimer). Vous pouvez aussi envoyer le transcript en message privé à l’auteur, mentionner le staff à l’ouverture et personnaliser le message d’accueil ({mention}, {membre}, {categorie}, {numero}, {serveur}).</li>
+<li>Cliquez sur <b>Aperçu</b> pour voir le panneau sans rien publier, sur <b>Vérifier</b> pour contrôler les permissions, puis sur <b>Envoyer</b>. Le panneau ne se publie qu’<b>une seule fois</b> : un second /ticket setup est refusé et renvoie vers /ticket change.</li>
+<li>Pour modifier un panneau déjà publié, tapez <b>/ticket change</b> : le même panneau de configuration s’ouvre, et <b>Mettre à jour le panneau</b> modifie le message sur place. S’il a été supprimé à la main, le bot le renvoie. Le bouton Suspendre empêche d’ouvrir de nouveaux tickets sans toucher aux tickets en cours.</li>
+<li>Côté membre : il clique sur le bouton (ou choisit dans le menu) de la catégorie voulue. Le bot crée un <b>salon privé</b> visible seulement de ce membre, du staff et du bot, avec un message d’accueil et un bouton <b>Fermer</b>. Un membre ne peut avoir <b>qu’un seul ticket ouvert</b> : s’il en demande un second, le bot lui indique son ticket actuel avec un lien.</li>
+<li>Fermer : le bouton <b>Fermer</b> (ou /ticket fermer) demande une confirmation. Le transcript (page HTML lisible, avec les pièces jointes en lien, et un résumé) est alors envoyé dans le salon des transcripts, éventuellement en message privé, puis le salon est supprimé ou archivé. Si le transcript ne peut pas être envoyé, le ticket reste ouvert et le bot explique pourquoi. Un transcript contient au plus les 2 000 derniers messages.</li>
+<li>Le staff peut ajouter un membre à un ticket avec <b>/ticket ajouter</b> et le retirer avec <b>/ticket retirer</b>. Le journal (salon des transcripts) note chaque ouverture, fermeture, archivage, ajout, retrait et problème. Les tickets en cours survivent à un redémarrage du bot.</li>
 </ol>`
         : slug === 'verif'
         ? `<ol>
