@@ -9,7 +9,7 @@ const { configProblems } = require('./engine');
 const { channelProblems } = require('./perms');
 
 const DEFAULT_TITLE = 'Vérification';
-const DEFAULT_DESCRIPTION = 'Pour accéder au serveur, cliquez sur le bouton ci-dessous, puis recopiez le code affiché sur l’image. Le code mélange des majuscules, des minuscules et des chiffres : respectez la casse.';
+const DEFAULT_DESCRIPTION = 'Pour accéder au serveur, cliquez sur le bouton **Vérification** ci-dessous : un code s’affiche sur une image, visible de vous seul. Recopiez-le ensuite dans ce salon, en message normal (respectez les majuscules, les minuscules et les chiffres). Votre message est supprimé automatiquement.';
 
 function titleOf(config) {
   return config.title || DEFAULT_TITLE;
@@ -19,7 +19,7 @@ function descriptionOf(config) {
   return config.description || DEFAULT_DESCRIPTION;
 }
 
-// Message public du panneau : embed + bouton « Me vérifier ». L'image enregistrée est rejointe à chaque publication.
+// Message public du panneau : embed + bouton « Vérification ». L'image enregistrée est rejointe à chaque publication.
 function buildPanelMessage(config, { disabled = false } = {}) {
   const embed = new EmbedBuilder()
     .setTitle(titleOf(config).slice(0, 256))
@@ -34,14 +34,14 @@ function buildPanelMessage(config, { disabled = false } = {}) {
     embed.setImage(`attachment://${name}`);
   }
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('verification:start').setEmoji('✅').setLabel('Me vérifier').setStyle(ButtonStyle.Success).setDisabled(disabled),
+    new ButtonBuilder().setCustomId('verification:start').setEmoji('✅').setLabel('Vérification').setStyle(ButtonStyle.Success).setDisabled(disabled),
   );
   return { embeds: [embed], components: [row], files };
 }
 
 function publishProblems(guild, config, channel) {
   const problems = configProblems(guild, config);
-  problems.push(...channelProblems(channel, guild, { needsFiles: Boolean(config.image) }));
+  problems.push(...channelProblems(channel, guild, { needsFiles: Boolean(config.image), needsManage: true }));
   return problems;
 }
 

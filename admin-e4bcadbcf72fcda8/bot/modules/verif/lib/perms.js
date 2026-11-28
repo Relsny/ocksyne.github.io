@@ -53,7 +53,7 @@ function staffCanManage(interaction, role) {
   return { ok: true };
 }
 
-function channelProblems(channel, guild, { needsFiles = false } = {}) {
+function channelProblems(channel, guild, { needsFiles = false, needsManage = false } = {}) {
   if (!channel) return ['Ce salon est introuvable. Choisissez-en un autre.'];
   if (typeof channel.isTextBased === 'function' && !channel.isTextBased()) return ['Choisissez un salon textuel ou d’annonces.'];
   const me = botMember(guild || channel.guild);
@@ -67,6 +67,8 @@ function channelProblems(channel, guild, { needsFiles = false } = {}) {
     [PermissionFlagsBits.AttachFiles, 'Joindre des fichiers'],
   ];
   if (needsFiles) { /* déjà exigé ci-dessus */ }
+  // Salon de vérification : le bot supprime les codes tapés par les membres, il lui faut Gérer les messages.
+  if (needsManage) needs.push([PermissionFlagsBits.ManageMessages, 'Gérer les messages (pour supprimer les codes tapés)']);
   const missing = needs.filter(([flag]) => !perms.has(flag)).map(([, label]) => label);
   return missing.length ? [`Dans ${channel}, il manque à mon rôle : ${missing.join(', ')}.`] : [];
 }

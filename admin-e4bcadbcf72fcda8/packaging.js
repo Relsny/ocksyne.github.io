@@ -37,7 +37,7 @@
   const INTENTS = {
     bienvenue: 'Server Members',
     reactroles: 'Server Members (pour l’auto-rôle)',
-    verif: 'Server Members',
+    verif: 'Server Members, Message Content (pour lire et supprimer les codes tapés)',
     logs: 'Server Members, Message Content',
     moderation: 'Server Members',
     warns: 'Server Members',
@@ -281,15 +281,17 @@
 </ol>`
         : slug === 'verif'
         ? `<ol>
-<li>Dans le portail Discord (onglet Bot), activez l’intent <b>Server Members</b>. Sans cet intent, le bot ne voit pas les arrivées et ne peut pas suivre le délai des nouveaux membres.</li>
-<li>Placez le rôle du bot <b>au-dessus</b> du rôle « Vérifié » et du rôle « non vérifié » (Paramètres du serveur, Rôles). Donnez-lui aussi les permissions Gérer les rôles, et Expulser ou Bannir selon la sanction que vous choisirez.</li>
-<li>Un membre qui peut gérer le serveur tape /verification configurer, puis choisit le salon où le bouton « Me vérifier » sera publié.</li>
-<li>Le panneau de configuration s’ouvre (vous seul le voyez) : titre, description, couleur (menu ou code hexadécimal), image facultative (photo ou GIF, 8 Mo maximum, enregistrée par le bot), rôles, essais, sanctions, délai, message privé et journal.</li>
-<li>Réglages : choisissez le rôle « Vérifié » (obligatoire), le rôle « non vérifié » (facultatif, retiré à la réussite), le nombre d’essais autorisés (de 1 à 6) et le salon du journal.</li>
-<li>Choisissez la sanction quand les essais sont épuisés (expulsion ou bannissement), puis séparément la sanction quand le délai est dépassé. Le délai se règle en minutes (0 = aucune sanction pour lenteur) et survit à un redémarrage du bot.</li>
-<li>Avant toute expulsion ou tout bannissement, le bot envoie un message privé déjà rédigé (nom du serveur, raison, essais ou délai, et comment revenir après une expulsion). La fenêtre est préremplie : vous pouvez laisser ce texte ou le modifier. Si les messages privés sont fermés, la sanction est appliquée quand même et le journal le précise.</li>
-<li>Cliquez sur Vérifier pour contrôler les rôles et les permissions, sur Publier le panneau, puis sur Activer. Les administrateurs, le propriétaire et les bots ne sont jamais sanctionnés.</li>
-<li>Seul le salon de vérification doit être visible par les nouveaux membres : le bot ne modifie pas les permissions des salons. Le membre clique sur le bouton, reçoit une image avec un code (majuscules, minuscules et chiffres, à recopier en respectant la casse), puis le saisit dans la fenêtre qui s’ouvre. Si vous supprimez le panneau publié, vous pouvez le republier à tout moment.</li>
+<li>Dans le portail Discord (onglet Bot, section Privileged Gateway Intents), activez <b>deux</b> intents : <b>Server Members</b> (pour voir les arrivées et suivre le délai) et <b>Message Content</b> (pour lire le code que le membre tape dans le salon). Cliquez sur Save Changes. Sans Message Content, le bot ne peut ni lire ni supprimer les codes : il le dit en français au démarrage et dans le journal.</li>
+<li>Donnez au bot les permissions <b>Gérer les messages</b> (il supprime chaque code tapé), Voir le salon, Envoyer des messages, Intégrer des liens, Joindre des fichiers (l’image du captcha), Voir les anciens messages, puis Expulser et/ou Bannir selon la sanction choisie. Si vous voulez donner un rôle « Vérifié », ajoutez Gérer les rôles et placez le rôle du bot <b>au-dessus</b> de ce rôle.</li>
+<li>Le salon de vérification doit être visible, et l’écriture autorisée, pour les nouveaux membres (droit <b>Envoyer des messages</b> pour @everyone ou pour les nouveaux). Masquez le reste du serveur tant que la vérification n’est pas faite. Le bot ne modifie jamais les permissions des salons.</li>
+<li>Un membre qui peut gérer le serveur tape <b>/setup</b> et colle l’<b>identifiant du salon</b> dans l’option « salon » (Discord : Paramètres, Avancés, Mode développeur ; puis clic droit sur le salon, Copier l’identifiant du salon). La mention du salon est acceptée aussi.</li>
+<li>Le panneau de configuration s’ouvre (vous seul le voyez) et se met à jour sur place : titre, description, couleur (menu ou code hexadécimal), image facultative (photo ou GIF, 8 Mo maximum), nombre d’essais (de 1 à 6), expulsion ou bannissement, délai en minutes avant sanction, message privé (déjà rédigé, modifiable), salon du journal et rôle « Vérifié » <b>facultatif</b>.</li>
+<li>Cliquez sur <b>Aperçu</b> pour voir le panneau sans rien publier, sur <b>Vérifier</b> pour contrôler les permissions, puis sur <b>Envoyer</b>. Le panneau ne se publie qu’<b>une seule fois</b> : un second /setup est refusé.</li>
+<li>Pour modifier un panneau déjà publié, tapez <b>/change</b> : le même panneau de configuration s’ouvre, et <b>Mettre à jour le panneau</b> modifie le message sur place. S’il a été supprimé à la main, le bot le renvoie. Si le salon lui-même a été supprimé, /change avec l’option « salon » indique le nouveau.</li>
+<li>Côté membre : il clique sur <b>Vérification</b>, reçoit un message visible de lui seul avec une image de code (majuscules, minuscules et chiffres, caractères ambigus évités), puis <b>tape ce code comme un message normal dans le salon</b>, en respectant la casse. Le bot supprime son message tout de suite et valide. Bon code : le rôle est donné s’il est configuré, et la réussite est notée dans le journal. Mauvais code : un essai en moins et un nouveau code ; quand il n’y a plus d’essai, le membre reçoit un message privé, puis il est expulsé ou banni.</li>
+<li>Si le membre ne se vérifie pas dans le délai réglé, il reçoit un message privé puis la sanction choisie (0 minute = aucune sanction pour lenteur). Les échéances survivent à un redémarrage du bot.</li>
+<li>Dans le salon de vérification, tout message d’un membre non vérifié est supprimé (seul un mot de 3 à 12 caractères compte comme un essai). Les messages du staff (Gérer les messages, Gérer le serveur, administrateur, propriétaire) et des bots ne sont jamais touchés. Les administrateurs, le propriétaire et les bots ne sont jamais sanctionnés.</li>
+<li>Le journal (salon au choix) note chaque arrivée, réussite, échec, expulsion, bannissement et problème. La commande /verification setup et /verification change reste disponible comme alias.</li>
 </ol>`
         : slug === 'autostart'
 

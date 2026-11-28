@@ -32,6 +32,13 @@ client.on('error', (error) => console.error('Erreur client Discord :', error));
 process.on('unhandledRejection', (error) => console.error('Promesse non gérée :', error));
 
 client.login(token).catch((error) => {
-  console.error('Connexion impossible. Vérifie le jeton dans token.txt.');
+  const text = `${error?.code ?? ''} ${error?.message ?? ''}`;
+  if (/DisallowedIntents|disallowed intents/i.test(text)) {
+    console.error('Un intent privilégié est demandé par le bot mais n’est pas activé dans le portail Discord.');
+    console.error('Ouvre https://discord.com/developers/applications, choisis ton application, onglet Bot, section Privileged Gateway Intents.');
+    console.error('Active « Server Members Intent » et « Message Content Intent », clique sur Save Changes, puis relance le bot.');
+  } else {
+    console.error('Connexion impossible. Vérifie le jeton dans token.txt.');
+  }
   process.exit(1);
 });

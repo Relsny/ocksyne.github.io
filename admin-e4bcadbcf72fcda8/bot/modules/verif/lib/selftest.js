@@ -106,7 +106,13 @@ assert(/Expulser/.test(actionProblem(makeGuild({ botCanKick: false }), 'kick')),
 assert(/Bannir/.test(actionProblem(makeGuild({ botCanBan: false }), 'ban')), 'permission Bannir manquante');
 const base = { ...normalize({}), verifiedRoleId: '401' };
 assert(engine.configProblems(guild, base).length === 0, 'configuration valide : aucun problème');
-assert(engine.configProblems(guild, { ...base, verifiedRoleId: null }).length === 1, 'rôle Vérifié manquant');
+assert(engine.configProblems(guild, { ...base, verifiedRoleId: null }).length === 0, 'le rôle est facultatif : aucun problème sans rôle');
+assert(engine.configProblems(guild, { ...base, verifiedRoleId: '402' }).length === 1, 'rôle choisi trop haut : un problème expliqué');
+assert(!('unverifiedRoleId' in normalize({ unverifiedRoleId: '222222222222222222' })), 'plus de rôle « non vérifié »');
+assert(engine.isUnverified({ id: '1', roles: { cache: new Map() } }, { verifiedRoleId: '401', pending: {} }) === true, 'avec rôle : sans le rôle = non vérifié');
+assert(engine.isUnverified({ id: '1', roles: { cache: new Map([['401', {}]]) } }, { verifiedRoleId: '401', pending: { 1: {} } }) === false, 'avec rôle : le rôle suffit');
+assert(engine.isUnverified({ id: '1', roles: { cache: new Map() } }, { verifiedRoleId: null, pending: { 1: { attempts: 0 } } }) === true, 'sans rôle : suivi depuis l’arrivée = non vérifié');
+assert(engine.isUnverified({ id: '2', roles: { cache: new Map() } }, { verifiedRoleId: null, pending: { 1: {} } }) === false, 'sans rôle : membre non suivi = pas concerné');
 assert(engine.configProblems(makeGuild({ roles: [verified], botCanBan: false }), { ...base, failAction: 'ban' }).some((l) => /Bannir/.test(l)), 'bannissement choisi sans permission');
 assert(engine.configProblems(makeGuild({ roles: [verified], botCanBan: false }), { ...base, timeoutAction: 'ban', timeoutMin: 0 }).length === 0, 'délai coupé : sanction du délai ignorée');
 
@@ -143,5 +149,20 @@ const banDm = engine.dmEmbed(guild, { ...base, dmText: null, timeoutMin: 10 }, '
 assert(/banni\(e\)/.test(banDm.title) && /10 minute/.test(banDm.description) && /ne pouvez pas rejoindre/.test(banDm.description) && !banDm.fields, 'MP : bannissement, délai, pas de retour');
 assert(engine.defaultDmText('kick').includes('{serveur}') && engine.defaultDmText('ban').includes('{raison}'), 'modèle prêt à préremplir la modale');
 assert(member.id === uid, 'sanity');
+
+// --- Salon donné par identifiant, code tapé, accès staff
+const { parseChannelId } = require('./channel');
+assert(parseChannelId('123456789012345678').id === '123456789012345678', 'identifiant brut accepté');
+assert(parseChannelId(' <#123456789012345678> ').id === '123456789012345678', 'mention de salon acceptée');
+assert(parseChannelId('https://discord.com/channels/111111111111111111/222222222222222222/333333333333333333', '111111111111111111').id === '222222222222222222', 'lien de salon accepté');
+assert(!parseChannelId('https://discord.com/channels/999999999999999999/222222222222222222', '111111111111111111').ok, 'lien d’un autre serveur refusé');
+assert(!parseChannelId('verification').ok && !parseChannelId('').ok && !parseChannelId('12').ok, 'texte, vide ou trop court refusés');
+const typedLib = require('./typed');
+assert(typedLib.CODE_SHAPE.test('K7pQ2') && typedLib.CODE_SHAPE.test('abc') && !typedLib.CODE_SHAPE.test('ab') && !typedLib.CODE_SHAPE.test('bonjour tout le monde') && !typedLib.CODE_SHAPE.test('K7 pQ2') && !typedLib.CODE_SHAPE.test('abcdefghijklm'), 'un essai = un seul mot de 3 à 12 caractères');
+const flagsOf = (...list) => ({ id: 'x', permissions: { has: (flag) => list.includes(flag) } });
+const { PermissionFlagsBits: PF } = require('discord.js');
+assert(typedLib.isStaff(flagsOf(PF.Administrator), guild) && typedLib.isStaff(flagsOf(PF.ManageMessages), guild) && typedLib.isStaff(flagsOf(PF.ManageGuild), guild), 'administrateur, modérateur et gestionnaire du serveur = staff');
+assert(!typedLib.isStaff(flagsOf(PF.SendMessages), guild) && !typedLib.isStaff(null, guild), 'membre ordinaire : pas staff');
+assert(typedLib.isStaff({ id: guild.ownerId, permissions: { has: () => false } }, guild), 'propriétaire = staff');
 
 console.log(`VERIF SELFTEST OK (${checks} vérifications)`);

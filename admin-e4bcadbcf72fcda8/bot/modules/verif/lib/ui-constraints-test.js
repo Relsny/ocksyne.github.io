@@ -30,7 +30,7 @@ function scanLiterals(source, file) {
 
 const ROOT = path.join(__dirname, '..');
 let literals = 0;
-for (const rel of ['lib/ui.js', 'lib/panel.js', 'commands/verification.js']) {
+for (const rel of ['lib/ui.js', 'lib/panel.js', 'commands/verification.js', 'commands/setup.js', 'commands/change.js']) {
   literals += scanLiterals(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel);
 }
 
@@ -137,8 +137,24 @@ for (const disabled of [false, true]) {
 }
 
 // Menu des essais : exactement 6 options, de 1 à 6, une seule par défaut.
-const attempts = built.settings.components[2].toJSON().components[0];
+const attempts = built.settings.components[1].toJSON().components[0];
 assert(attempts.options.map((o) => o.value).join() === '1,2,3,4,5,6' && attempts.options.filter((o) => o.default).length === 1, 'menu des essais : 1 à 6');
-assert(built.settings.components.length === 5 && built.main.components.length <= 5, 'écrans dans la limite de 5 rangées');
+assert(built.settings.components.length === 4 && built.main.components.length === 3 && built.mainPublished.components.length === 3, 'écrans dans la limite de 5 rangées');
+// Envoyer une seule fois : l'écran avant publication et l'écran après publication n'ont pas le même bouton.
+const buttonsOf = (screen) => screen.components.flatMap((row) => row.toJSON().components).filter((c) => c.type === 2);
+const sendBefore = buttonsOf(built.main).find((c) => /^verification:publish/.test(c.custom_id));
+const sendAfter = buttonsOf(built.mainPublished).find((c) => /^verification:publish/.test(c.custom_id));
+assert(sendBefore.custom_id === 'verification:publish:setup' && sendBefore.label === 'Envoyer', 'avant publication : bouton Envoyer');
+assert(sendAfter.custom_id === 'verification:publish:change' && /Mettre à jour/.test(sendAfter.label), 'après publication : Mettre à jour sur place');
+assert(!buttonsOf(built.main).some((c) => c.custom_id === 'verification:toggle') && buttonsOf(built.mainPublished).some((c) => c.custom_id === 'verification:toggle'), 'Suspendre/Reprendre seulement une fois publié');
+assert(buttonsOf(built.mainSuspended).find((c) => c.custom_id === 'verification:toggle').label === 'Reprendre', 'vérification suspendue : bouton Reprendre');
+const roleMenu = built.settings.components[0].toJSON().components[0];
+assert(roleMenu.type === 6 && roleMenu.min_values === 0 && roleMenu.max_values === 1, 'rôle facultatif : menu de rôles avec 0 choix permis');
+assert(!built.main.components.some((row) => row.toJSON().components.some((c) => c.type === 8 && c.custom_id === 'verification:channel')), 'plus de menu de salon : le salon se donne par identifiant avec /setup');
+const publicButton = buildPanelMessage(config).components[0].toJSON().components[0];
+assert(publicButton.custom_id === 'verification:start' && publicButton.label === 'Vérification', 'bouton public « Vérification »');
+const challengeButtons = built.challenge.components[0].toJSON().components;
+assert(challengeButtons.length === 1 && challengeButtons[0].custom_id === 'verification:refresh', 'captcha : seulement « Nouveau code » (le code se tape dans le salon)');
+assert(/dans <#700000000000000001>/.test(built.challenge.embeds[0].toJSON().description) && /message normal/.test(built.challenge.embeds[0].toJSON().description), 'captcha : consigne pour recopier dans le salon');
 
 console.log(`VERIF UI CONSTRAINTS OK (${Object.keys(built).length} écrans, ${embeds} embeds, ${rowsChecked} rangées, ${modals} modales, ${literals} littéraux)`);

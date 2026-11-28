@@ -10,6 +10,7 @@ const { MIN_ATTEMPTS, MAX_ATTEMPTS, MAX_TIMEOUT_MIN } = require('./store');
 const { titleOf, descriptionOf, DEFAULT_TITLE } = require('./panel');
 const { formatMinutes, CODE_TTL_MS, defaultDmText, storedDmText } = require('./engine');
 const { stamp } = require('../../../src/brand');
+const { card: replyCard } = require('../../../src/reply');
 
 const CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
@@ -41,15 +42,6 @@ function roleSelect(customId, placeholder, defaultId = null, { min = 1 } = {}) {
   return menu;
 }
 
-function setupIntro() {
-  return {
-    content: '🔐 **Vérification anti-bot — étape 1**\nChoisissez le salon où le bouton « Me vérifier » sera publié. Ce salon doit rester visible par les nouveaux membres. Vous réglerez ensuite le texte, les couleurs, l’image, les rôles, les essais et la sanction.',
-    components: [new ActionRowBuilder().addComponents(channelSelect('verification:pick-channel', 'Choisissez le salon de vérification'))],
-    flags: MessageFlags.Ephemeral,
-    embeds: [],
-  };
-}
-
 function channelLabel(guild, channelId) {
   return channelId ? `<#${channelId}>` : 'aucun';
 }
@@ -63,22 +55,24 @@ function actionLabel(action) {
 }
 
 function statusEmbed(config, guild, { settings = false } = {}) {
+  const published = Boolean(config.messageId);
   const embed = new EmbedBuilder()
     .setTitle(settings ? '🔐 Vérification anti-bot — réglages' : '🔐 Vérification anti-bot')
     .setColor(config.color)
-    .setDescription('Vous seul voyez cet écran. Le bouton public change après **Publier / Mettre à jour**.')
+    .setDescription(published
+      ? 'Vous seul voyez cet écran. Le panneau est déjà publié : **Mettre à jour le panneau** le modifie sur place (il ne peut être publié qu’une fois).'
+      : 'Vous seul voyez cet écran. Quand tout vous convient, cliquez sur **Envoyer** pour publier le panneau dans le salon (une seule fois ; ensuite, utilisez **/change**).')
     .addFields(
-      { name: 'Statut', value: config.enabled ? 'Activée ✅' : 'Désactivée', inline: true },
-      { name: 'Salon', value: channelLabel(guild, config.channelId), inline: true },
-      { name: 'Panneau', value: config.messageId ? 'Publié ✅' : 'Pas encore publié', inline: true },
-      { name: 'Rôle « Vérifié »', value: roleLabel(config.verifiedRoleId), inline: true },
-      { name: 'Rôle « non vérifié »', value: roleLabel(config.unverifiedRoleId), inline: true },
-      { name: 'Journal', value: channelLabel(guild, config.logChannelId), inline: true },
+      { name: 'Statut', value: !published ? 'Pas encore envoyé' : (config.enabled ? 'Active ✅' : 'Suspendue ⏸️'), inline: true },
+      { name: 'Salon de vérification', value: channelLabel(guild, config.channelId), inline: true },
+      { name: 'Panneau', value: published ? 'Publié ✅' : 'Pas encore publié', inline: true },
+      { name: 'Rôle donné après réussite', value: config.verifiedRoleId ? roleLabel(config.verifiedRoleId) : 'aucun (facultatif)', inline: true },
+      { name: 'Journal', value: config.logChannelId ? channelLabel(guild, config.logChannelId) : 'aucun', inline: true },
       { name: 'Essais autorisés', value: `${config.attempts} sur ${MAX_ATTEMPTS} possibles`, inline: true },
       { name: 'Si les essais sont épuisés', value: actionLabel(config.failAction), inline: true },
       { name: 'Délai pour se vérifier', value: config.timeoutMin > 0 ? formatMinutes(config.timeoutMin) : 'aucun (désactivé)', inline: true },
       { name: 'Si le délai est dépassé', value: config.timeoutMin > 0 ? actionLabel(config.timeoutAction) : 'sans objet', inline: true },
-      { name: 'Message privé avant la sanction', value: short(`Expulsion : ${storedDmText(config, 'kick')}`.replaceAll('\n', ' '), 200) + '\n' + short(`Bannissement : ${storedDmText(config, 'ban')}`.replaceAll('\n', ' '), 200), inline: false },
+      { name: 'Message privé avant la sanction', value: ['kick', 'ban'].map((kind) => `${kind === 'ban' ? 'Bannissement' : 'Expulsion'} : ${(kind === 'ban' ? config.dmBan : config.dmKick) ? `personnalisé (« ${short(String(kind === 'ban' ? config.dmBan : config.dmKick).replaceAll('\n', ' '), 70)} »)` : 'texte déjà rédigé (modifiable avec **Texte du MP**)'}`).join('\n'), inline: false },
     );
   if (!settings) {
     embed.addFields(
@@ -106,6 +100,7 @@ function colorSelect() {
 }
 
 function mainPanel(config, guild) {
+  const published = Boolean(config.messageId);
   const row1 = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('verification:title').setEmoji('📝').setLabel('Titre').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId('verification:desc').setEmoji('📄').setLabel('Description').setStyle(ButtonStyle.Secondary),
@@ -113,23 +108,26 @@ function mainPanel(config, guild) {
     new ButtonBuilder().setCustomId('verification:hex').setEmoji('🎨').setLabel('Couleur perso').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId('verification:settings').setEmoji('⚙️').setLabel('Réglages').setStyle(ButtonStyle.Primary),
   );
-  const row4 = [
-    new ButtonBuilder().setCustomId('verification:publish').setEmoji('📣').setLabel(config.messageId ? 'Mettre à jour le panneau' : 'Publier le panneau').setStyle(ButtonStyle.Success),
+  // Le mode (setup / change) est dans l'identifiant du bouton : un ancien écran ne peut jamais publier une seconde fois.
+  const row3 = [
+    new ButtonBuilder().setCustomId(published ? 'verification:publish:change' : 'verification:publish:setup').setEmoji('📣')
+      .setLabel(published ? 'Mettre à jour le panneau' : 'Envoyer').setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId('verification:preview').setEmoji('👀').setLabel('Aperçu').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('verification:toggle').setEmoji(config.enabled ? '⏸️' : '▶️').setLabel(config.enabled ? 'Désactiver' : 'Activer')
-      .setStyle(config.enabled ? ButtonStyle.Secondary : ButtonStyle.Primary),
     new ButtonBuilder().setCustomId('verification:check').setEmoji('🔎').setLabel('Vérifier').setStyle(ButtonStyle.Secondary),
   ];
+  if (published) {
+    row3.push(new ButtonBuilder().setCustomId('verification:toggle').setEmoji(config.enabled ? '⏸️' : '▶️').setLabel(config.enabled ? 'Suspendre' : 'Reprendre')
+      .setStyle(config.enabled ? ButtonStyle.Secondary : ButtonStyle.Primary));
+  }
   if (config.image) {
-    row4.push(new ButtonBuilder().setCustomId('verification:image-retirer').setEmoji('🗑️').setLabel('Retirer l’image').setStyle(ButtonStyle.Danger));
+    row3.push(new ButtonBuilder().setCustomId('verification:image-retirer').setEmoji('🗑️').setLabel('Retirer l’image').setStyle(ButtonStyle.Danger));
   }
   return {
     embeds: [statusEmbed(config, guild)],
     components: [
       row1,
       new ActionRowBuilder().addComponents(colorSelect()),
-      new ActionRowBuilder().addComponents(channelSelect('verification:channel', 'Salon du panneau', config.channelId)),
-      new ActionRowBuilder().addComponents(...row4),
+      new ActionRowBuilder().addComponents(...row3),
     ],
     flags: MessageFlags.Ephemeral,
     content: null,
@@ -156,8 +154,7 @@ function settingsPanel(config, guild) {
   return {
     embeds: [statusEmbed(config, guild, { settings: true })],
     components: [
-      new ActionRowBuilder().addComponents(roleSelect('verification:role', 'Rôle « Vérifié » donné en cas de réussite', config.verifiedRoleId)),
-      new ActionRowBuilder().addComponents(roleSelect('verification:unrole', 'Rôle « non vérifié » à retirer (facultatif)', config.unverifiedRoleId, { min: 0 })),
+      new ActionRowBuilder().addComponents(roleSelect('verification:role', 'Rôle à donner après réussite (facultatif)', config.verifiedRoleId, { min: 0 })),
       new ActionRowBuilder().addComponents(attemptsSelect(config)),
       new ActionRowBuilder().addComponents(channelSelect('verification:log', 'Salon du journal (facultatif)', config.logChannelId, { min: 0 })),
       new ActionRowBuilder().addComponents(
@@ -247,10 +244,6 @@ function buildImageModal() {
   return modal;
 }
 
-function buildAnswerModal() {
-  return textModal({ customId: 'verification:submit', title: 'Vérification', fieldId: 'code', label: 'Code lu sur l’image', placeholder: 'Respectez la casse. Ex. K7pQ2', value: null, max: 12, min: 3 });
-}
-
 function removeImageConfirm() {
   return {
     content: 'Retirer l’image du panneau ? Elle disparaîtra du message public à la prochaine mise à jour.',
@@ -269,22 +262,28 @@ function previewBackRow() {
   );
 }
 
-// Écran vu par le membre : image du captcha + boutons.
-function challengeMessage(png, { remaining, max, color, note = '' }) {
+// Écran vu par le membre : image du captcha. Il recopie le code dans le salon, en message normal.
+function challengeMessage(png, { remaining, max, color, note = '', channelId = null }) {
+  const where = channelId ? `dans <#${channelId}>` : 'dans le salon de vérification';
   const embed = new EmbedBuilder()
-    .setTitle('🔐 Recopiez le code')
+    .setTitle('🔐 Votre code de vérification')
     .setColor(color)
-    .setDescription(`${note ? `${note}\n\n` : ''}Cliquez sur **Saisir le code**, puis recopiez les caractères de l’image **en respectant la casse** (majuscules, minuscules et chiffres, sans espaces).\n\n**Essais restants : ${remaining} sur ${max}.** Le code est valable ${Math.round(CODE_TTL_MS / 60_000)} minutes.`)
+    .setDescription(`${note ? `${note}\n\n` : ''}Recopiez les caractères de l’image ${where}, en envoyant **un message normal qui contient seulement le code**. Respectez la casse (majuscules, minuscules et chiffres, sans espace). Votre message sera supprimé automatiquement.\n\n**Essais restants : ${remaining} sur ${max}.** Le code est valable ${Math.round(CODE_TTL_MS / 60_000)} minutes.`)
     .setImage('attachment://captcha.png');
   stamp(embed, 'Vérification', { keepColor: true });
   return {
     embeds: [embed],
     files: [new AttachmentBuilder(png, { name: 'captcha.png' })],
     components: [new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('verification:enter').setEmoji('✍️').setLabel('Saisir le code').setStyle(ButtonStyle.Success),
       new ButtonBuilder().setCustomId('verification:refresh').setEmoji('🔄').setLabel('Nouveau code').setStyle(ButtonStyle.Secondary),
     )],
   };
+}
+
+// Carte simple (réussite, refus…) qui remplace l'image du code.
+function finishCard(text, title = 'Vérification') {
+  const payload = replyCard(text, title);
+  return { embeds: payload.embeds, files: payload.files, components: [], attachments: [] };
 }
 
 function allBuilders({ config, guild }) {
@@ -294,7 +293,6 @@ function allBuilders({ config, guild }) {
     enabled: true,
     messageId: '123456789012345678',
     verifiedRoleId: '111111111111111111',
-    unverifiedRoleId: '222222222222222222',
     logChannelId: '333333333333333333',
     dmText: 'D'.repeat(900),
     title: 'T'.repeat(256),
@@ -304,22 +302,23 @@ function allBuilders({ config, guild }) {
     image: { kind: 'file', value: 'x.png' },
   };
   return {
-    setupIntro: setupIntro(),
     main: mainPanel(config, guild),
     mainFull: mainPanel(full, guild),
     settings: settingsPanel(config, guild),
     settingsFull: settingsPanel(full, guild),
     settingsNoTimeout: settingsPanel({ ...config, timeoutMin: 0 }, guild),
+    mainPublished: mainPanel({ ...config, messageId: '123456789012345678', enabled: true }, guild),
+    mainSuspended: mainPanel({ ...config, messageId: '123456789012345678', enabled: false, image: { kind: 'file', value: 'x.png' } }, guild),
     titleModal: buildTitleModal(full),
     descModal: buildDescModal(full),
     hexModal: buildHexModal(),
     delayModal: buildDelayModal(config),
     dmModal: buildDmModal(full),
     imageModal: buildImageModal(),
-    answerModal: buildAnswerModal(),
     removeImage: removeImageConfirm(),
     colorSelect: colorSelect(),
-    challenge: challengeMessage(png, { remaining: 3, max: 6, color: config.color, note: 'Code incorrect.' }),
+    challenge: challengeMessage(png, { remaining: 3, max: 6, color: config.color, note: 'Code incorrect.', channelId: '700000000000000001' }),
+    finish: finishCard('Terminé.'),
   };
 }
 
@@ -327,7 +326,6 @@ module.exports = {
   CHANNEL_TYPES,
   fillValue,
   short,
-  setupIntro,
   statusEmbed,
   colorSelect,
   mainPanel,
@@ -339,9 +337,9 @@ module.exports = {
   buildDelayModal,
   buildDmModal,
   buildImageModal,
-  buildAnswerModal,
   removeImageConfirm,
   previewBackRow,
   challengeMessage,
+  finishCard,
   allBuilders,
 };

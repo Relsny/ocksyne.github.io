@@ -10,6 +10,9 @@ const {
   buildPanelMessage, publishProblems, fetchChannel, jumpUrl, publishPanel,
 } = require('../lib/panel');
 const engine = require('../lib/engine');
+const prompts = require('../lib/prompts');
+const typed = require('../lib/typed');
+const { resolveChannel } = require('../lib/channel');
 const ui = require('../lib/ui');
 
 const EPHEMERAL = MessageFlags.Ephemeral;
@@ -101,11 +104,10 @@ function patch(interaction, fn) {
   });
 }
 
-// ---------- Côté membre : bouton → image → modale ----------
+// ---------- Côté membre : bouton → image → code tapé dans le salon ----------
 
 function finishCard(text, title = 'Vérification') {
-  const payload = replyCard(text, title);
-  return { embeds: payload.embeds, files: payload.files, components: [], attachments: [] };
+  return ui.finishCard(text, title);
 }
 
 async function ackEphemeral(interaction) {
@@ -114,17 +116,14 @@ async function ackEphemeral(interaction) {
   await interaction.deferReply({ flags: EPHEMERAL });
 }
 
-async function showChallenge(interaction, note, { edit }) {
-  if (edit) await deferEdit(interaction);
-  else await ackEphemeral(interaction);
-  const issued = engine.issueChallenge(interaction.guildId, interaction.user.id);
-  const message = ui.challengeMessage(issued.png, {
+function challengeFor(issued, channelId, note = '') {
+  return ui.challengeMessage(issued.png, {
     remaining: issued.remaining,
     max: issued.config.attempts,
     color: issued.config.color,
+    channelId,
     note,
   });
-  await interaction.editReply({ ...message, attachments: [] });
 }
 
 async function startVerification(interaction) {
@@ -135,11 +134,11 @@ async function startVerification(interaction) {
       if (interaction.deferred || interaction.replied) await interaction.editReply(finishCard(text));
       else await interaction.reply({ ...replyCard(text, 'Vérification'), flags: EPHEMERAL });
     };
-    if (!config.enabled || !config.verifiedRoleId) {
+    if (!config.enabled) {
       await already('La vérification n’est pas active pour le moment. Réessayez plus tard ou prévenez le staff.');
       return;
     }
-    if (member?.roles?.cache?.has(config.verifiedRoleId)) {
+    if (!engine.isUnverified(member, config)) {
       await already('Vous êtes déjà vérifié(e). Bienvenue !');
       return;
     }
@@ -148,7 +147,10 @@ async function startVerification(interaction) {
       await already('Vous avez utilisé tous vos essais. Contactez le staff du serveur pour être vérifié(e).');
       return;
     }
-    await showChallenge(interaction, '', { edit: false });
+    await ackEphemeral(interaction);
+    const issued = engine.issueChallenge(interaction.guildId, interaction.user.id);
+    await interaction.editReply({ ...challengeFor(issued, config.messageChannelId || config.channelId), attachments: [] });
+    await prompts.remember(interaction.guildId, interaction.user.id, interaction);
   } catch (error) {
     const text = 'Je n’ai pas pu préparer le captcha. Vérifiez que j’ai la permission **Joindre des fichiers** dans ce salon, puis réessayez.';
     try {
@@ -159,119 +161,126 @@ async function startVerification(interaction) {
   }
 }
 
-// Après une réussite : retire du salon un message où le membre a recopié le code (s’il l’a aussi envoyé).
-async function cleanupTypedCodes(interaction, member, typed) {
-  const { normalizeCode } = require('../lib/captcha');
-  const code = normalizeCode(typed);
-  if (!code) return;
-  const channels = new Map();
-  if (interaction.channel) channels.set(interaction.channel.id, interaction.channel);
-  const config = store.get(member.guild.id);
-  const panel = await fetchChannel(member.guild, config.messageChannelId || config.channelId);
-  if (panel) channels.set(panel.id, panel);
-  for (const channel of channels.values()) {
-    try {
-      const recent = await channel.messages.fetch({ limit: 25 });
-      const list = recent?.values ? [...recent.values()] : Object.values(recent || {});
-      for (const msg of list) {
-        if (msg.author?.id === member.id && (normalizeCode(msg.content) === code || String(msg.content || '').includes(code))) {
-          await msg.delete().catch(() => {});
-        }
-      }
-    } catch { /* lecture ou suppression impossible : on passe */ }
+// « Nouveau code » : change l’image sans coûter d’essai.
+async function refreshChallenge(interaction) {
+  const config = store.get(interaction.guildId);
+  const entry = config.pending[interaction.user.id];
+  if (!config.enabled || !engine.isUnverified(interaction.member, config) || (entry && config.attempts - entry.attempts <= 0)) {
+    await interaction.update({ ...finishCard('Vous ne pouvez plus demander de code. Contactez le staff si besoin.'), files: [] });
+    prompts.forget(interaction.guildId, interaction.user.id);
+    return;
   }
+  await interaction.deferUpdate();
+  const issued = engine.issueChallenge(interaction.guildId, interaction.user.id);
+  await interaction.editReply({ ...challengeFor(issued, config.messageChannelId || config.channelId), attachments: [] });
+  prompts.replace(interaction.guildId, interaction.user.id, interaction);
 }
 
-async function submitCode(interaction) {
-  await deferEdit(interaction);
-  const reply = (payload) => (interaction.deferred ? interaction.editReply(payload) : interaction.reply({ ...payload, flags: EPHEMERAL }));
-  const guild = interaction.guild;
-  const member = interaction.member;
-  const config = store.get(guild.id);
-  if (!config.enabled || !config.verifiedRoleId) {
-    await reply(finishCard('La vérification n’est pas active pour le moment.'));
-    return;
-  }
-  if (member.roles.cache.has(config.verifiedRoleId)) {
-    await reply(finishCard('Vous êtes déjà vérifié(e). Bienvenue !'));
-    return;
-  }
-  const result = engine.checkAnswer(guild.id, member.id, modalText(interaction, 'code'));
-
-  if (result.status === 'ok') {
-    const access = await engine.grantAccess(member);
-    if (!access.ok) {
-      await engine.writeLog(guild, 'error', member, [['Cause', 'Code correct mais rôle impossible à donner'], ['Problème', access.problems.join('\n')]]);
-      await reply(finishCard(`Votre code est correct, mais je n’ai pas pu vous donner le rôle. Prévenez le staff.\n${problemsNote(access.problems)}`));
-      return;
-    }
-    const used = (config.pending[member.id]?.attempts || 0) + 1;
-    const typed = modalText(interaction, 'code');
-    engine.clearPending(guild.id, member.id);
-    await engine.writeLog(guild, 'success', member, [['Essai', `${used} sur ${config.attempts}`], ...(access.problems.length ? [['À corriger', access.problems.join('\n')]] : [])]);
-    await reply(finishCard('✅ Code correct. Vous êtes vérifié(e) : le serveur est maintenant ouvert pour vous.'));
-    await cleanupTypedCodes(interaction, member, typed);
-    return;
-  }
-
-  if (result.status === 'expired' || result.status === 'none') {
-    await showChallenge(interaction, '⌛ Ce code a expiré ou n’existe plus. Voici un nouveau code (aucun essai n’est perdu).', { edit: true });
-    return;
-  }
-
-  if (result.status === 'wrong') {
-    await engine.writeLog(guild, 'fail', member, [['Essai', `${result.used} sur ${config.attempts}`]]);
-    const left = result.remaining;
-    await showChallenge(interaction, `❌ Code incorrect. Il vous reste **${left} essai${left > 1 ? 's' : ''}**. Voici un nouveau code.`, { edit: true });
-    return;
-  }
-
-  // essais épuisés
-  await engine.writeLog(guild, 'fail', member, [['Essai', `${config.attempts} sur ${config.attempts} : dernier essai raté`]]);
-  const outcome = await engine.punish(member, 'attempts');
-  if (outcome.done) {
-    await reply(finishCard(`❌ Code incorrect : vous avez utilisé tous vos essais (${config.attempts}). Vous avez été ${engine.actionWord(outcome.action)} du serveur.`));
-  } else {
-    await reply(finishCard(`❌ Code incorrect : vous avez utilisé tous vos essais (${config.attempts}). Contactez le staff du serveur pour être vérifié(e).`));
-  }
+async function staleWindow(interaction) {
+  await interaction.update({ ...finishCard('Cette fenêtre n’est plus utilisée. Cliquez de nouveau sur **Vérification** dans le salon : le code se recopie maintenant directement dans le salon, en message normal.'), files: [] });
 }
 
 // ---------- Côté staff ----------
 
-async function saveChannel(interaction, { create }) {
-  const channel = interaction.channels?.first?.();
-  if (!channel?.isTextBased?.()) {
-    await show(interaction, { ...ui.setupIntro(), content: '⚠️ Choisissez un salon textuel ou d’annonces.\n\n🔐 **Vérification anti-bot — étape 1**' });
-    return;
-  }
-  const notes = channelProblems(channel, interaction.guild, {});
-  const before = store.get(interaction.guildId);
-  patch(interaction, (state) => { state.channelId = channel.id; });
-  const extra = !create && before.messageId ? 'ℹ️ Le panneau déjà publié sera déplacé dans ce salon à la prochaine mise à jour.' : '';
-  await showMain(interaction, [extra, problemsNote(notes)].filter(Boolean).join('\n'));
+function cannotPublishTwice(config, guildId) {
+  const url = config.messageId ? jumpUrl(guildId, config.messageChannelId || config.channelId, config.messageId) : null;
+  return `🚫 Le panneau de vérification est déjà publié dans <#${config.messageChannelId || config.channelId}>${url ? ` ([voir le message](${url}))` : ''}. Il ne peut être publié qu’**une seule fois** : utilisez **/change** pour le modifier (le message est alors mis à jour sur place).`;
 }
 
-async function publish(interaction) {
-  await deferEdit(interaction);
+// /setup salon:<identifiant> : choisit le salon par son identifiant, puis ouvre le panneau de configuration.
+async function runSetup(interaction) {
+  if (await denyIfUnauthorized(interaction)) return;
   const config = store.get(interaction.guildId);
-  const channel = await fetchChannel(interaction.guild, config.channelId);
-  const problems = publishProblems(interaction.guild, config, channel);
-  if (problems.length) {
-    await showMain(interaction, `**Publication impossible pour l’instant :**\n${problemsNote(problems)}`);
+  if (config.messageId) {
+    await interaction.reply({ content: cannotPublishTwice(config, interaction.guildId), flags: EPHEMERAL });
     return;
   }
-  const result = await publishPanel(interaction.guild, config, channel);
-  if (!result.ok) {
-    await showMain(interaction, `⚠️ ${result.error}`);
+  const found = await resolveChannel(interaction.guild, interaction.options.getString('salon', true));
+  if (!found.ok) {
+    await interaction.reply({ content: `⚠️ ${found.message}`, flags: EPHEMERAL });
     return;
   }
-  patch(interaction, (state) => {
-    state.channelId = channel.id;
-    state.messageId = result.message.id;
-    state.messageChannelId = channel.id;
-  });
-  const url = jumpUrl(interaction.guildId, channel.id, result.message.id);
-  await showMain(interaction, `✅ Panneau ${result.created ? 'publié' : 'mis à jour'} dans ${channel} : [voir le message](${url})`);
+  patch(interaction, (state) => { state.channelId = found.id; });
+  const notes = channelProblems(found.channel, interaction.guild, { needsManage: true });
+  await showMain(interaction, [`✅ Salon de vérification : ${found.channel}. Réglez le panneau, puis cliquez sur **Envoyer**.`, problemsNote(notes)].filter(Boolean).join('\n'));
+}
+
+// /change : rouvre le même panneau pour modifier le message déjà publié.
+async function runChange(interaction) {
+  if (await denyIfUnauthorized(interaction)) return;
+  const config = store.get(interaction.guildId);
+  if (!config.messageId) {
+    await interaction.reply({ content: '🚫 Aucun panneau de vérification n’est publié pour l’instant. Utilisez d’abord **/setup** (avec l’identifiant du salon), réglez le panneau, puis cliquez sur **Envoyer**.', flags: EPHEMERAL });
+    return;
+  }
+  let note = '';
+  const wanted = interaction.options.getString('salon');
+  if (wanted) {
+    const found = await resolveChannel(interaction.guild, wanted);
+    if (!found.ok) {
+      await interaction.reply({ content: `⚠️ ${found.message}`, flags: EPHEMERAL });
+      return;
+    }
+    const live = await fetchChannel(interaction.guild, config.messageChannelId || config.channelId);
+    if (live && live.id !== found.id) {
+      await interaction.reply({ content: `🚫 Le panneau est publié dans ${live} et ce salon existe toujours : il ne peut pas être déplacé. Modifiez-le sur place avec **/change** (sans l’option salon).`, flags: EPHEMERAL });
+      return;
+    }
+    if (!live) {
+      patch(interaction, (state) => { state.channelId = found.id; });
+      note = `ℹ️ L’ancien salon n’existe plus : le panneau sera publié de nouveau dans ${found.channel} avec **Mettre à jour le panneau**.`;
+    }
+  }
+  await showMain(interaction, note);
+}
+
+const publishing = new Set();
+
+async function publish(interaction) {
+  const mode = String(interaction.customId || '').endsWith(':change') ? 'change' : 'setup';
+  await deferEdit(interaction);
+  const guildId = interaction.guildId;
+  if (publishing.has(guildId)) {
+    await showMain(interaction, '⏳ Une publication est déjà en cours. Patientez une seconde.');
+    return;
+  }
+  publishing.add(guildId);
+  try {
+    const config = store.get(guildId);
+    if (mode === 'setup' && config.messageId) {
+      await showMain(interaction, cannotPublishTwice(config, guildId));
+      return;
+    }
+    if (mode === 'change' && !config.messageId) {
+      await showMain(interaction, '🚫 Aucun panneau n’est publié : cliquez sur **Envoyer** pour le publier une première fois.');
+      return;
+    }
+    const channel = await fetchChannel(interaction.guild, config.channelId);
+    const problems = publishProblems(interaction.guild, config, channel);
+    if (problems.length) {
+      await showMain(interaction, `**Publication impossible pour l’instant :**\n${problemsNote(problems)}`);
+      return;
+    }
+    const result = await publishPanel(interaction.guild, config, channel);
+    if (!result.ok) {
+      await showMain(interaction, `⚠️ ${result.error}`);
+      return;
+    }
+    patch(interaction, (state) => {
+      state.channelId = channel.id;
+      state.messageId = result.message.id;
+      state.messageChannelId = channel.id;
+      if (!config.messageId) state.enabled = true;
+    });
+    const url = jumpUrl(guildId, channel.id, result.message.id);
+    let text;
+    if (!config.messageId) text = `✅ Panneau envoyé dans ${channel} : [voir le message](${url}). La vérification est active. Pour le modifier plus tard, utilisez **/change**.`;
+    else if (result.republished) text = `✅ Le message avait été supprimé : le panneau a été renvoyé dans ${channel} : [voir le message](${url}).`;
+    else text = `✅ Panneau mis à jour sur place dans ${channel} : [voir le message](${url}).`;
+    await showMain(interaction, text);
+  } finally {
+    publishing.delete(guildId);
+  }
 }
 
 function checkReport(interaction) {
@@ -281,17 +290,12 @@ function checkReport(interaction) {
   const ok = (text) => lines.push(`✅ ${text}`);
   const ko = (text) => lines.push(`⚠️ ${text}`);
 
-  if (!config.verifiedRoleId) ko('Aucun rôle « Vérifié » choisi.');
+  if (!config.verifiedRoleId) lines.push('Rôle donné après réussite : aucun (facultatif). La réussite est seulement notée dans le journal.');
   else {
     const check = checkRole(guild, config.verifiedRoleId);
-    if (check.ok) ok(`Rôle « Vérifié » : <@&${config.verifiedRoleId}> peut être donné.`);
+    if (check.ok) ok(`Rôle <@&${config.verifiedRoleId}> : je peux le donner.`);
     else ko(check.reason);
   }
-  if (config.unverifiedRoleId) {
-    const check = checkRole(guild, config.unverifiedRoleId, { allowAdmin: true });
-    if (check.ok) ok(`Rôle « non vérifié » : <@&${config.unverifiedRoleId}> peut être donné puis retiré.`);
-    else ko(`Rôle « non vérifié » : ${check.reason}`);
-  } else lines.push('Rôle « non vérifié » : non utilisé.');
 
   for (const [label, action, active] of [['Essais épuisés', config.failAction, true], ['Délai dépassé', config.timeoutAction, config.timeoutMin > 0]]) {
     if (!active) continue;
@@ -302,23 +306,24 @@ function checkReport(interaction) {
   if (config.timeoutMin <= 0) lines.push('Délai : désactivé, personne n’est sanctionné pour lenteur.');
 
   const panel = config.channelId ? guild.channels.cache.get(config.channelId) : null;
-  if (!panel) ko('Aucun salon de panneau valide.');
+  if (!panel) ko('Aucun salon de vérification valide : relancez **/setup** avec l’identifiant du salon.');
   else {
-    const problems = channelProblems(panel, guild, { needsFiles: Boolean(config.image) });
+    const problems = channelProblems(panel, guild, { needsFiles: Boolean(config.image), needsManage: true });
     if (problems.length) ko(problems.join(' '));
-    else ok(`Salon ${panel} : je peux y publier.`);
+    else ok(`Salon ${panel} : je peux y publier, y lire les messages et supprimer les codes tapés.`);
     const everyone = guild.roles?.everyone || guild.roles?.cache?.get?.(guild.id);
     const view = typeof panel.permissionsFor === 'function' && everyone ? panel.permissionsFor(everyone) : null;
     if (view && !view.has(PermissionFlagsBits.ViewChannel)) ko(`${panel} est invisible pour @everyone : les nouveaux membres ne verront pas le bouton.`);
+    else if (view && !view.has(PermissionFlagsBits.SendMessages)) ko(`@everyone ne peut pas écrire dans ${panel} : les membres ne pourront pas taper leur code. Autorisez **Envoyer des messages** dans ce salon pour @everyone (ou pour les nouveaux membres).`);
   }
-  lines.push(config.messageId ? '✅ Panneau publié.' : '⚠️ Le panneau n’est pas encore publié.');
+  lines.push(config.messageId ? `✅ Panneau publié${config.enabled ? ', vérification active' : ', mais suspendue'}.` : '⚠️ Le panneau n’est pas encore envoyé.');
   if (config.logChannelId) {
     const log = guild.channels.cache.get(config.logChannelId);
     const problems = log ? channelProblems(log, guild, {}) : ['Le salon du journal est introuvable.'];
     lines.push(problems.length ? `⚠️ Journal : ${problems.join(' ')}` : `✅ Journal : ${log} est utilisable.`);
   } else lines.push('Journal : désactivé.');
-  lines.push(`**Statut** : ${config.enabled ? 'activée' : 'désactivée'} · **Essais** : ${config.attempts} · **Membres en cours** : ${Object.keys(config.pending).length}`);
-  lines.push('Pensez à activer l’intent **Server Members** dans le portail Discord (onglet Bot), sinon le bot ne voit pas les arrivées. Seul le salon de vérification doit être visible par les nouveaux membres : le bot ne modifie pas les permissions des salons.');
+  lines.push(`**Essais** : ${config.attempts} · **Membres en cours de vérification** : ${Object.keys(config.pending).length}`);
+  lines.push('Dans le portail Discord (onglet Bot), activez les intents **Server Members** et **Message Content** : sans eux, je ne vois ni les arrivées ni les codes tapés. Seul le salon de vérification doit être visible par les nouveaux membres : je ne modifie jamais les permissions des salons.');
   return lines.join('\n');
 }
 
@@ -333,22 +338,11 @@ const handlers = {
   // Membres
   'verification:start': startVerification,
   'verif:start': startVerification, // anciens panneaux publiés avant la mise à jour
-  'verification:enter': (interaction) => interaction.showModal(ui.buildAnswerModal()),
-  'verification:refresh': async (interaction) => {
-    const config = store.get(interaction.guildId);
-    const entry = config.pending[interaction.user.id];
-    if (!config.enabled || (entry && config.attempts - entry.attempts <= 0)) {
-      await interaction.update({ ...finishCard('Vous ne pouvez plus demander de code. Contactez le staff si besoin.'), files: [] });
-      return;
-    }
-    await deferEdit(interaction);
-    await showChallenge(interaction, '', { edit: true });
-  },
-  'verification:submit': submitCode,
+  'verification:refresh': refreshChallenge,
+  'verification:enter': staleWindow, // anciennes fenêtres (code saisi dans une fenêtre) : plus utilisées
+  'verification:submit': staleWindow,
 
   // Navigation
-  'verification:pick-channel': guarded((interaction) => saveChannel(interaction, { create: true })),
-  'verification:channel': guarded((interaction) => saveChannel(interaction, { create: false })),
   'verification:settings': guarded((interaction) => showSettings(interaction)),
   'verification:back': guarded((interaction) => showMain(interaction)),
 
@@ -420,7 +414,7 @@ const handlers = {
   'verification:image-retirer-no': guarded((interaction) => showMain(interaction, 'L’image a été conservée.')),
 
   // Publication, aperçu, activation, contrôle
-  'verification:publish': guarded(publish),
+  'verification:publish': guarded(publish), // « :setup » ou « :change » selon l’écran
   'verification:preview': guarded(async (interaction) => {
     const message = buildPanelMessage(store.get(interaction.guildId), { disabled: true });
     const back = ui.previewBackRow();
@@ -432,21 +426,22 @@ const handlers = {
   }),
   'verification:toggle': guarded(async (interaction) => {
     const config = store.get(interaction.guildId);
+    if (!config.messageId) {
+      await showMain(interaction, '🚫 Le panneau n’est pas encore envoyé : cliquez sur **Envoyer**.');
+      return;
+    }
     if (config.enabled) {
       patch(interaction, (state) => { state.enabled = false; });
-      await showMain(interaction, '✅ Vérification désactivée. Les arrivées ne sont plus suivies et plus personne n’est sanctionné.');
+      await showMain(interaction, '⏸️ Vérification suspendue. Les nouveaux membres ne sont plus suivis, aucun code n’est demandé et plus personne n’est sanctionné. Le panneau reste affiché.');
       return;
     }
     const problems = engine.configProblems(interaction.guild, config);
-    if (!config.channelId) problems.push('Choisissez le salon du panneau.');
     if (problems.length) {
-      await showMain(interaction, `**Activation impossible pour l’instant :**\n${problemsNote(problems)}`);
+      await showMain(interaction, `**Reprise impossible pour l’instant :**\n${problemsNote(problems)}`);
       return;
     }
     patch(interaction, (state) => { state.enabled = true; });
-    await showMain(interaction, config.messageId
-      ? '✅ Vérification activée : les nouveaux membres sont suivis dès maintenant.'
-      : '✅ Vérification activée. Pensez à publier le panneau pour que les nouveaux membres puissent cliquer.');
+    await showMain(interaction, '▶️ Vérification reprise : les nouveaux membres sont suivis dès maintenant.');
   }),
   'verification:check': guarded(async (interaction) => {
     await showMain(interaction, checkReport(interaction));
@@ -455,6 +450,11 @@ const handlers = {
   // Réglages
   'verification:role': guarded(async (interaction) => {
     const roleId = (interaction.values || [])[0];
+    if (!roleId) {
+      patch(interaction, (state) => { state.verifiedRoleId = null; });
+      await showSettings(interaction, '✅ Aucun rôle : les membres vérifiés n’en reçoivent pas (la réussite est notée dans le journal).');
+      return;
+    }
     const check = checkRole(interaction.guild, roleId);
     if (!check.ok) {
       await showSettings(interaction, `⚠️ ${check.reason}`);
@@ -465,36 +465,8 @@ const handlers = {
       await showSettings(interaction, `⚠️ ${staff.reason}`);
       return;
     }
-    if (roleId === store.get(interaction.guildId).unverifiedRoleId) {
-      await showSettings(interaction, '⚠️ Le rôle « Vérifié » doit être différent du rôle « non vérifié ».');
-      return;
-    }
     patch(interaction, (state) => { state.verifiedRoleId = roleId; });
-    await showSettings(interaction, `✅ Rôle « Vérifié » : **${check.role.name}**.`);
-  }),
-  'verification:unrole': guarded(async (interaction) => {
-    const roleId = (interaction.values || [])[0];
-    if (!roleId) {
-      patch(interaction, (state) => { state.unverifiedRoleId = null; });
-      await showSettings(interaction, '✅ Plus de rôle « non vérifié ».');
-      return;
-    }
-    const check = checkRole(interaction.guild, roleId, { allowAdmin: true });
-    if (!check.ok) {
-      await showSettings(interaction, `⚠️ ${check.reason}`);
-      return;
-    }
-    const staff = staffCanManage(interaction, check.role);
-    if (!staff.ok) {
-      await showSettings(interaction, `⚠️ ${staff.reason}`);
-      return;
-    }
-    if (roleId === store.get(interaction.guildId).verifiedRoleId) {
-      await showSettings(interaction, '⚠️ Le rôle « non vérifié » doit être différent du rôle « Vérifié ».');
-      return;
-    }
-    patch(interaction, (state) => { state.unverifiedRoleId = roleId; });
-    await showSettings(interaction, `✅ Rôle « non vérifié » : **${check.role.name}**, retiré dès la réussite.`);
+    await showSettings(interaction, `✅ Rôle donné après réussite : **${check.role.name}**.`);
   }),
   'verification:attempts': guarded(async (interaction) => {
     const n = Number((interaction.values || [])[0]);
@@ -554,6 +526,13 @@ const handlers = {
   }),
 };
 
+const SALON_OPTION = (option, required) => option
+  .setName('salon')
+  .setDescription(required
+    ? 'Identifiant du salon de vérification (chiffres, ou mention du salon).'
+    : 'Facultatif : nouveau salon, seulement si l’ancien salon du panneau a été supprimé.')
+  .setRequired(required);
+
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('verification')
@@ -562,17 +541,20 @@ module.exports = {
     .setDMPermission(false)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand((sub) => sub
-      .setName('configurer')
-      .setDescription('Choisit le salon puis ouvre le panneau de configuration de la vérification.')),
+      .setName('setup')
+      .setDescription('Même chose que /setup : salon par identifiant, panneau, puis Envoyer.')
+      .addStringOption((option) => SALON_OPTION(option, true)))
+    .addSubcommand((sub) => sub
+      .setName('change')
+      .setDescription('Même chose que /change : modifie le panneau déjà publié.')
+      .addStringOption((option) => SALON_OPTION(option, false))),
   handlers,
   async execute(interaction) {
-    if (await denyIfUnauthorized(interaction)) return;
-    const config = store.get(interaction.guildId);
-    if (!config.channelId) {
-      await interaction.reply(ui.setupIntro());
-      return;
-    }
-    await showMain(interaction);
+    if (interaction.options.getSubcommand() === 'change') await runChange(interaction);
+    else await runSetup(interaction);
   },
+  runSetup,
+  runChange,
+  SALON_OPTION,
   checkReport,
 };

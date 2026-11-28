@@ -5,6 +5,7 @@ const { stamp } = require('../../../src/brand');
 const { store } = require('./store');
 const { checkRole, actionProblem } = require('./perms');
 const { newChallenge, hashCode, normalizeCode } = require('./captcha');
+const prompts = require('./prompts');
 
 const CODE_TTL_MS = 5 * 60_000;
 const GRACE_MS = 5 * 60_000;
@@ -61,14 +62,10 @@ async function writeLog(guild, kind, member, lines = []) {
 // Problèmes qui empêchent la vérification de fonctionner (phrases françaises). Vide = prêt.
 function configProblems(guild, config) {
   const problems = [];
-  if (!config.verifiedRoleId) problems.push('Choisissez le rôle « Vérifié » dans les réglages.');
-  else {
+  // Le rôle est facultatif : sans rôle, la vérification réussie est seulement notée dans le journal.
+  if (config.verifiedRoleId) {
     const check = checkRole(guild, config.verifiedRoleId);
     if (!check.ok) problems.push(check.reason);
-  }
-  if (config.unverifiedRoleId) {
-    const check = checkRole(guild, config.unverifiedRoleId);
-    if (!check.ok) problems.push(`Rôle « non vérifié » : ${check.reason}`);
   }
   const used = new Set([config.failAction]);
   if (config.timeoutMin > 0) used.add(config.timeoutAction);
@@ -115,6 +112,14 @@ function checkAnswer(guildId, userId, typed) {
   return { status: remaining <= 0 ? 'exhausted' : 'wrong', remaining, used: next.pending[userId].attempts };
 }
 
+// Oublie le code en cours (le membre devra en demander un nouveau), sans toucher aux essais.
+function dropCode(guildId, userId) {
+  store.update(guildId, (state) => {
+    if (state.pending[userId]) state.pending[userId].code = null;
+    return state;
+  });
+}
+
 function clearPending(guildId, userId) {
   store.update(guildId, (state) => {
     delete state.pending[userId];
@@ -122,30 +127,25 @@ function clearPending(guildId, userId) {
   });
 }
 
-// Donne le rôle Vérifié et retire le rôle « non vérifié ». Renvoie { ok, problems }.
+// Donne le rôle « Vérifié » s'il est configuré (facultatif). Renvoie { ok, problems, roleGiven }.
 async function grantAccess(member) {
   const guild = member.guild;
   const config = store.get(guild.id);
-  const problems = [];
+  if (!config.verifiedRoleId) return { ok: true, problems: [], roleGiven: false };
   const verified = checkRole(guild, config.verifiedRoleId);
-  if (!verified.ok) return { ok: false, problems: [verified.reason] };
+  if (!verified.ok) return { ok: false, problems: [verified.reason], roleGiven: false };
   try {
     await member.roles.add(config.verifiedRoleId, 'Vérification DCAS réussie');
   } catch (error) {
-    return { ok: false, problems: [`Discord a refusé de donner **${verified.role.name}** : ${error?.message || 'erreur inconnue'}.`] };
+    return { ok: false, problems: [`Discord a refusé de donner **${verified.role.name}** : ${error?.message || 'erreur inconnue'}.`], roleGiven: false };
   }
-  if (config.unverifiedRoleId && member.roles.cache.has(config.unverifiedRoleId)) {
-    const un = checkRole(guild, config.unverifiedRoleId, { allowAdmin: true });
-    if (!un.ok) problems.push(un.reason);
-    else {
-      try {
-        await member.roles.remove(config.unverifiedRoleId, 'Vérification DCAS réussie');
-      } catch (error) {
-        problems.push(`Impossible de retirer **${un.role.name}** : ${error?.message || 'erreur inconnue'}.`);
-      }
-    }
-  }
-  return { ok: true, problems };
+  return { ok: true, problems: [], roleGiven: true };
+}
+
+// Un membre est « non vérifié » s'il n'a pas le rôle (quand il y en a un) ou, sans rôle, s'il est suivi depuis son arrivée.
+function isUnverified(member, config) {
+  if (config.verifiedRoleId) return !member.roles?.cache?.has(config.verifiedRoleId);
+  return Boolean(config.pending[member.id]);
 }
 
 // ---------- Sanction : message privé puis expulsion ou bannissement ----------
@@ -242,6 +242,7 @@ async function punish(member, cause) {
     return result;
   }
   clearPending(guild.id, member.id);
+  await prompts.close(guild.id, member.id);
   await writeLog(guild, action === 'ban' ? 'ban' : 'kick', member, [
     ['Cause', cause === 'attempts' ? `Essais épuisés (${config.attempts})` : `Délai dépassé (${formatMinutes(config.timeoutMin)})`],
     ['Message privé', result.dm],
@@ -254,22 +255,15 @@ async function punish(member, cause) {
 async function onJoin(member) {
   const guild = member.guild;
   const config = store.get(guild.id);
-  if (!config.enabled || !config.verifiedRoleId || member.user?.bot) return { status: 'ignored' };
+  if (!config.enabled || member.user?.bot) return { status: 'ignored' };
   const deadline = config.timeoutMin > 0 ? Date.now() + config.timeoutMin * 60_000 : null;
   store.update(guild.id, (state) => {
     state.pending[member.id] = { deadline, attempts: 0, code: null };
     return state;
   });
-  const notes = [];
-  if (config.unverifiedRoleId) {
-    const check = checkRole(guild, config.unverifiedRoleId, { allowAdmin: true });
-    if (check.ok) await member.roles.add(config.unverifiedRoleId, 'Vérification DCAS : en attente').catch((e) => notes.push(String(e?.message)));
-    else notes.push(check.reason);
-  }
   await writeLog(guild, 'join', member, [
     ['Délai', deadline ? formatMinutes(config.timeoutMin) : 'aucun'],
     ['Essais', String(config.attempts)],
-    ...(notes.length ? [['À corriger', notes.join('\n')]] : []),
   ]);
   return { status: 'tracked', deadline };
 }
@@ -314,7 +308,7 @@ async function sweep(client, now = Date.now()) {
         const member = guild.members.cache.get(userId) || await guild.members.fetch(userId).catch(() => null);
         if (!member) {
           clearPending(guildId, userId);
-        } else if (!config.enabled || !config.verifiedRoleId || member.roles.cache.has(config.verifiedRoleId)) {
+        } else if (!config.enabled || (config.verifiedRoleId && member.roles.cache.has(config.verifiedRoleId))) {
           // vérifié à la main par le staff, ou fonction coupée : on cesse de suivre ce membre
           clearPending(guildId, userId);
         } else {
@@ -341,9 +335,11 @@ module.exports = {
   formatMinutes,
   writeLog,
   configProblems,
+  isUnverified,
   issueChallenge,
   checkAnswer,
   clearPending,
+  dropCode,
   grantAccess,
   dmEmbed,
   defaultDmText,
