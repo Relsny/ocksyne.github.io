@@ -4,7 +4,13 @@ module.exports = {
   slug: 'osu',
   intents: ['Guilds'],
   partials: [],
-  permissions: ['SendMessages', 'EmbedLinks'],
+  permissions: ['ViewChannel', 'SendMessages', 'EmbedLinks'],
   commands: [require('./commands/osu')],
-  events: [],
+  events: require('./events/watch'),
+  guide: [
+    'Aucun intent privilégié à activer dans le portail Discord pour ce module.',
+    'Créez une application OAuth sur osu.ppy.sh/home/account/edit (section OAuth, « New OAuth Application ») : donnez-lui un nom, mettez n’importe quelle adresse de rappel (par exemple http://localhost, ou rien), puis copiez l’identifiant (un nombre) et le secret.',
+    'Collez-les dans token.txt, après OSU_CLIENT_ID = et OSU_CLIENT_SECRET =, puis relancez le bot.',
+    'Les membres tapent /osu lier pseudo:, puis /osu profil, /osu recent et /osu top sans rien préciser ; /osu compare joueur: les compare avec un autre joueur.',
+  ],
 };

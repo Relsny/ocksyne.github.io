@@ -51,6 +51,7 @@
     xp: 'rien de privilégié (le texte des messages n’est jamais lu)',
     economie: 'rien de privilégié',
     suggestions: 'rien de privilégié',
+    osu: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -60,8 +61,8 @@
       ['DISCORD_GUILD_ID', '', 'Identifiant de ton serveur de test. Laisse vide pour un déploiement global.'],
     ];
     if (slugs.includes('osu')) {
-      keys.push(['OSU_CLIENT_ID', 'ton_osu_client_id', 'Identifiant OAuth osu. Uniquement pour le module Stats osu.']);
-      keys.push(['OSU_CLIENT_SECRET', 'ton_osu_client_secret', 'Secret OAuth osu. Uniquement pour le module Stats osu.']);
+      keys.push(['OSU_CLIENT_ID', '', 'Identifiant (un nombre) de ton application OAuth osu. Crée-la sur osu.ppy.sh/home/account/edit, section OAuth. Uniquement pour le module Stats osu.']);
+      keys.push(['OSU_CLIENT_SECRET', '', 'Secret de la même application OAuth osu, à garder pour toi : il fait office de mot de passe. Uniquement pour le module Stats osu.']);
     }
     if (slugs.includes('avatars')) {
       keys.push(['LOG_CHANNEL_ID', 'Facultatif', 'Salon de logs, facultatif. Remplace Facultatif par l identifiant du salon (mode developpeur, clic droit, Copier l identifiant) pour recevoir les logs. Laisse Facultatif pour ne rien envoyer.']);
@@ -292,6 +293,17 @@
 <li><b>/inventaire</b> liste les objets et les rôles temporaires du membre. Un objet s’utilise depuis le menu : le staff est alors prévenu dans le salon staff (sans salon staff, l’objet ne peut pas être utilisé et reste dans l’inventaire).</li>
 <li>Staff : <b>/economie donner</b>, <b>/economie retirer</b> (jamais sous 0), <b>/economie reset</b> (un membre, avec l’option d’effacer aussi son inventaire) et <b>/economie reset-serveur</b> (avec confirmation). Ces actions sont consignées dans le salon staff.</li>
 <li>Les données sont dans <b>data/economie.json</b> : chaque mouvement d’argent est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. Une confirmation de virement ou d’achat ne peut servir qu’une fois, et deux actions simultanées ne peuvent pas dépenser deux fois le même argent.</li>
+</ol>`
+        : slug === 'osu'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds ». Il ne lit jamais les messages et n’a pas besoin de la liste des membres. Le bot a seulement besoin de <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b> là où les membres tapent <b>/osu</b>.</li>
+<li><b>Créez une application OAuth osu!</b> (gratuite, 2 minutes) : connectez-vous sur <b>osu.ppy.sh</b>, ouvrez <b>osu.ppy.sh/home/account/edit</b> (Paramètres du compte), descendez jusqu’à la section <b>OAuth</b> et cliquez sur <b>New OAuth Application</b> (« Nouvelle application OAuth » si le site est en français). Donnez-lui un nom (par exemple le nom de votre bot) et, dans <b>Application Callback URL</b>, mettez n’importe quelle adresse, par exemple <b>http://localhost</b> (osu! accepte aussi de la laisser vide) : le module n’utilise pas de connexion de membres, cette adresse ne sert à rien. Validez.</li>
+<li>osu! affiche alors l’<b>ID client</b> (un nombre) et le <b>Secret client</b>. <b>Copiez le secret tout de suite</b> et gardez-le ; si vous le perdez, la page de l’application permet d’en générer un nouveau (le bouton de réinitialisation du secret, qui invalide l’ancien). Ne le partagez jamais : c’est le mot de passe de votre application.</li>
+<li>Dans <b>token.txt</b>, les deux lignes sont déjà là et vides : collez l’ID après <b>OSU_CLIENT_ID =</b> et le secret après <b>OSU_CLIENT_SECRET =</b>, sans guillemets ni espaces en trop, puis relancez le bot. Au démarrage, la console dit si osu! accepte ou refuse les identifiants. Tant qu’ils sont vides, <b>/osu</b> répond poliment que le module n’est pas configuré ; rien d’autre n’est touché.</li>
+<li>Les membres tapent <b>/osu lier pseudo:</b> (un pseudo, un identifiant du type <b>id:123456</b> ou un lien de profil), éventuellement avec leur mode préféré. Ensuite <b>/osu profil</b>, <b>/osu recent</b> et <b>/osu top</b> fonctionnent sans rien préciser ; l’option <b>joueur</b> donne le profil de n’importe qui, <b>membre</b> celui d’un membre qui a lié son compte, <b>mode</b> choisit osu!standard, osu!taiko, osu!catch ou osu!mania. <b>/osu mode</b> change le mode par défaut, <b>/osu delier</b> retire le lien.</li>
+<li><b>/osu profil</b> montre l’avatar, le rang mondial et le rang du pays, les pp, la précision, le nombre de parties, le niveau et le temps de jeu. <b>/osu top</b> liste les meilleurs scores par pages de cinq (boutons Précédent et Suivant, réservés à celui qui a tapé la commande) avec la beatmap, les mods, la précision, les pp et le grade. <b>/osu recent</b> montre les parties des dernières 24 heures, échecs compris. <b>/osu compare joueur:</b> compare deux joueurs critère par critère.</li>
+<li>Le module garde le jeton osu! en mémoire et le renouvelle tout seul (il dure 24 heures), garde les réponses 30 à 60 secondes pour ménager l’API, limite ses appels à 50 par minute et respecte la pause demandée par osu! s’il y en a une ; chaque membre doit aussi attendre 3 secondes entre deux commandes. Un pseudo inconnu, un service osu! en panne ou des identifiants refusés donnent un message clair, jamais une erreur brute.</li>
+<li>Le lien entre un membre Discord et son compte osu! est déclaratif : n’importe qui peut lier le pseudo de quelqu’un d’autre. Il ne sert qu’à afficher des statistiques publiques et ne donne aucun rôle ni aucun droit. Les liens sont enregistrés par serveur dans <b>data/osu.json</b> (par identifiant osu!, donc le lien suit un changement de pseudo). Votre ID client et votre secret ne sont écrits que dans token.txt, jamais dans data/ ni dans un message.</li>
 </ol>`
         : slug === 'anniv'
         ? `<ol>
