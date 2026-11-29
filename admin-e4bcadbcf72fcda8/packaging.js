@@ -48,7 +48,7 @@
     avatars: 'Server Members',
     boost: 'Server Members',
     invites: 'Server Members',
-    xp: 'rien de privilégié (les messages suffisent)',
+    xp: 'rien de privilégié (le texte des messages n’est jamais lu)',
   };
 
   function keysFor(slugs) {
@@ -277,6 +277,19 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'xp'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le bot ne lit jamais le texte des messages, il compte seulement qu’un membre a écrit. L’intent « Voice States » (XP vocal) n’est pas privilégié non plus.</li>
+<li>Donnez au bot <b>Voir le salon</b>, <b>Envoyer des messages</b>, <b>Intégrer des liens</b> et <b>Joindre des fichiers</b> (la carte de rang est une image). Pour les rôles récompenses, ajoutez <b>Gérer les rôles</b> et placez le rôle du bot <b>au-dessus</b> des rôles à donner (Paramètres du serveur, Rôles).</li>
+<li>Chaque message rapporte de l’XP au hasard (15 à 25 par défaut) au plus une fois par minute. La courbe est 5·n² + 50·n points pour atteindre le niveau n : niveau 5 à 375 XP, niveau 12 à 1 320 XP, niveau 50 à 15 000 XP.</li>
+<li>Un membre tape <b>/rank</b> (sa carte de rang, ou celle d’un membre : avatar rond, rang, niveau, barre de progression) et <b>/top</b> (le classement, 10 membres par page ; seule la personne qui a lancé la commande change de page). Les membres qui ont quitté le serveur disparaissent du classement et y reviennent s’ils reparlent.</li>
+<li>Un membre qui peut gérer le serveur tape <b>/niveaux config</b> : le panneau s’ouvre (vous seul le voyez) et se met à jour sur place. Vous y réglez la mise en pause, l’<b>XP par message</b> (minimum, maximum et délai), l’<b>XP vocal</b> (XP par minute, 0 = désactivé), l’<b>annonce</b> des montées de niveau (dans le salon du message, dans un salon précis donné par identifiant, mention ou lien, ou aucune) et son texte (variables {membre} {niveau} {serveur}).</li>
+<li><b>Récompenses</b> : choisissez un niveau puis le rôle donné en l’atteignant (25 au plus). Mode <b>cumulés</b> : le membre garde tous les rôles des niveaux atteints ; mode <b>seulement le plus haut</b> : il ne garde que le dernier. Un rôle ajouté après coup est donné au prochain message des membres qui ont déjà le niveau. Les rôles trop hauts pour le bot, gérés par une intégration ou supprimés sont signalés (bouton <b>Vérifier</b>).</li>
+<li><b>Salons sans XP</b> (un par ligne : identifiant, mention ou lien ; une catégorie couvre ses salons et leurs fils) et <b>Rôles sans XP</b> (menu de rôles) : aucun XP n’y est gagné, ni en écrivant ni en vocal.</li>
+<li><b>XP vocal</b> : une fois par minute, pour les membres qui ne sont ni sourds ni dans le salon AFK, à deux membres (hors bots) au moins dans le même salon. Les montées de niveau en vocal sont annoncées seulement si vous avez choisi un salon d’annonce.</li>
+<li>Staff : <b>/xp donner</b> et <b>/xp retirer</b> (membre, quantité ; jamais sous 0), <b>/xp reset</b> (un membre) et <b>/xp reset-serveur</b> (avec confirmation). Les rôles récompenses suivent le nouveau niveau, sans annonce publique.</li>
+<li>Les données sont dans <b>data/xp.json</b> (écriture au plus toutes les 3 secondes, puis à l’arrêt du bot) : après un redémarrage, rien n’est perdu. Le module Giveaways relit ce fichier pour sa condition de niveau.</li>
 </ol>`
         : slug === 'giveaways'
         ? `<ol>

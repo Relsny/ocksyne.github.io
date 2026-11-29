@@ -409,9 +409,25 @@
       "modules/warns/README.md"
     ],
     "xp": [
+      "modules/xp/commands/niveaux.js",
+      "modules/xp/commands/rank.js",
+      "modules/xp/commands/top.js",
       "modules/xp/commands/xp.js",
-      "modules/xp/events/messages.js",
-      "modules/xp/lib.js",
+      "modules/xp/events/watch.js",
+      "modules/xp/lib/card.js",
+      "modules/xp/lib/channel.js",
+      "modules/xp/lib/draw.js",
+      "modules/xp/lib/engine.js",
+      "modules/xp/lib/flow-test.js",
+      "modules/xp/lib/font-data.js",
+      "modules/xp/lib/mocks.js",
+      "modules/xp/lib/png.js",
+      "modules/xp/lib/selftest.js",
+      "modules/xp/lib/startup.js",
+      "modules/xp/lib/store.js",
+      "modules/xp/lib/text.js",
+      "modules/xp/lib/ui-constraints-test.js",
+      "modules/xp/lib/ui.js",
       "modules/xp/module.js",
       "modules/xp/README.md"
     ]
