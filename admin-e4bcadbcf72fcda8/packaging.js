@@ -40,7 +40,6 @@
     verif: 'Server Members, Message Content (pour lire et supprimer les codes tapés)',
     tickets: 'Message Content (pour que le transcript contienne le texte des messages)',
     logs: 'Server Members, Message Content (arrivées, départs, pseudos et texte des messages)',
-    warns: 'Server Members',
     antiraid: 'Server Members, Message Content',
     anniv: 'Server Members',
     compteurs: 'Server Members',
@@ -278,6 +277,21 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'warns'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord pour ce module : seules les permissions du bot comptent.</li>
+<li>Donnez au bot <b>Exclure temporairement des membres</b>, <b>Expulser des membres</b> et, si une étape de votre échelle bannit, <b>Bannir des membres</b>. Placez ensuite son rôle <b>au-dessus</b> des rôles à sanctionner (Paramètres du serveur, Rôles) : le bot ne peut jamais sanctionner un rôle égal ou supérieur au sien.</li>
+<li>Le staff (permission « Exclure temporairement des membres ») utilise <b>/warn</b> avec le membre et une <b>raison obligatoire</b> (3 à 400 caractères). Il n’y a pas de confirmation : l’avertissement est enregistré tout de suite et un embed jaune s’affiche, par exemple « ⚠️ Avertissement 2/3 », « @Max a reçu un avertissement. », Raison, et Prochaine étape (« Au 3e avertissement : timeout 1 h automatique »).</li>
+<li>« 2/3 » veut dire : 2 avertissements actifs sur les 3 du prochain seuil. Une fois le dernier seuil de l’échelle dépassé, seul le nombre s’affiche et « Prochaine étape » l’indique.</li>
+<li>Le membre reçoit un <b>message privé</b> (serveur, raison, compteur, prochaine étape, et le nom du modérateur si vous le souhaitez). Si ses messages privés sont fermés, l’avertissement est enregistré quand même et l’embed public l’indique (« message privé non remis »).</li>
+<li><b>/warns</b> (membre) affiche l’historique en pages de 5, le plus récent d’abord : numéro, date, raison, modérateur, et « Actif » ou « Expiré ». Les boutons Précédent et Suivant mettent le message à jour sur place. Seul le staff voit ce message.</li>
+<li><b>/unwarn</b> (membre) retire un avertissement : son numéro (vu dans /warns), « dernier » (par défaut) ou « tous ». Seul « tous » demande une confirmation (boutons Confirmer et Annuler, valable 60 secondes). Une sanction déjà appliquée automatiquement n’est pas annulée.</li>
+<li><b>/avertissements config</b> (réservé à ceux qui gèrent le serveur) ouvre un panneau que vous seul voyez et qui se met à jour sur place. Échelle de sanctions : jusqu’à 10 étapes « à N avertissements : exclusion temporaire (de 1 minute à 28 jours), expulsion ou bannissement ». Exemple : 3 → timeout 1 h, 5 → expulsion, 8 → bannissement. Par défaut : 3 → timeout 1 h.</li>
+<li>Le panneau règle aussi l’<b>expiration</b> (jamais, ou 7, 14, 30, 60, 90, 180, 365 jours : seuls les avertissements récents comptent pour l’échelle, l’historique est conservé), le <b>salon de journal</b> (identifiant, mention ou lien), le <b>texte du message privé</b> (variables {serveur} {raison} {nombre} {suite} {moderateur}), le nom du modérateur dans le message privé, et le résultat des commandes <b>public</b> ou visible de vous seul. Le bouton <b>Vérifier</b> contrôle les permissions du bot pour chaque sanction de l’échelle.</li>
+<li>La sanction est appliquée <b>tout de suite</b> quand le nombre d’avertissements actifs atteint exactement le seuil d’une étape. Si elle est impossible (rôle du bot trop bas, permission manquante, administrateur, propriétaire), l’avertissement est enregistré quand même et l’embed explique pourquoi en français.</li>
+<li>Si le module <b>Logs du serveur</b> est actif, il note de son côté l’exclusion ou l’expulsion vue dans le journal d’audit : choisissez, si vous voulez éviter les doublons, un salon différent pour chacun. Ce module n’écrit qu’<b>un seul message</b> dans son salon de journal par avertissement, sanction comprise.</li>
+<li>Les avertissements sont enregistrés dans le dossier <b>data</b> du bot : ils survivent à un redémarrage.</li>
 </ol>`
         : slug === 'moderation'
         ? `<ol>

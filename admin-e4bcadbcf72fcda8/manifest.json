@@ -364,7 +364,21 @@
       "modules/verif/README.md"
     ],
     "warns": [
+      "modules/warns/commands/avertissements.js",
       "modules/warns/commands/warn.js",
+      "modules/warns/events/watch.js",
+      "modules/warns/lib/channel.js",
+      "modules/warns/lib/confirm.js",
+      "modules/warns/lib/embeds.js",
+      "modules/warns/lib/engine.js",
+      "modules/warns/lib/flow-test.js",
+      "modules/warns/lib/mocks.js",
+      "modules/warns/lib/selftest.js",
+      "modules/warns/lib/startup.js",
+      "modules/warns/lib/store.js",
+      "modules/warns/lib/text.js",
+      "modules/warns/lib/ui-constraints-test.js",
+      "modules/warns/lib/ui.js",
       "modules/warns/module.js",
       "modules/warns/README.md"
     ],
