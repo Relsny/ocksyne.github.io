@@ -40,7 +40,6 @@
     verif: 'Server Members, Message Content (pour lire et supprimer les codes tapés)',
     tickets: 'Message Content (pour que le transcript contienne le texte des messages)',
     logs: 'Server Members, Message Content (arrivées, départs, pseudos et texte des messages)',
-    moderation: 'Server Members',
     warns: 'Server Members',
     antiraid: 'Server Members, Message Content',
     anniv: 'Server Members',
@@ -279,6 +278,17 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'moderation'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord pour ce module : seules les permissions du bot comptent.</li>
+<li>Donnez au bot les permissions <b>Bannir des membres</b>, <b>Expulser des membres</b>, <b>Exclure temporairement des membres</b> et <b>Gérer les messages</b>. Placez ensuite son rôle <b>au-dessus</b> des rôles que votre staff doit pouvoir sanctionner (Paramètres du serveur, Rôles) : le bot ne peut jamais sanctionner un rôle égal ou supérieur au sien.</li>
+<li>Commandes du staff : <b>/ban</b> (durée facultative : sans durée le bannissement est définitif, avec une durée il est levé automatiquement, même après un redémarrage du bot ; option pour effacer les messages récents), <b>/unban</b>, <b>/kick</b>, <b>/timeout</b> (de 1 minute à 28 jours), <b>/untimeout</b> et <b>/clear</b> (1 à 100 messages, membre facultatif).</li>
+<li>La <b>raison est obligatoire</b> pour /ban, /kick et /timeout. Chaque commande affiche d’abord un écran de confirmation que vous seul voyez, avec les boutons <b>Confirmer</b> et <b>Annuler</b> (valable 60 secondes). Rien n’est fait avant le clic.</li>
+<li>Les droits sont vérifiés deux fois (à la commande, puis au clic) : vos permissions, celles du bot, la hiérarchie des rôles, le propriétaire du serveur. Vous ne pouvez pas vous sanctionner vous-même, ni le bot, ni un rôle supérieur ou égal au vôtre. Chaque refus explique pourquoi.</li>
+<li>Le membre reçoit un <b>message privé avant</b> l’expulsion ou le bannissement : nom du serveur, raison, durée, et le nom du modérateur si vous le souhaitez. Si ses messages privés sont fermés, la sanction est appliquée quand même et l’embed public l’indique (« message privé non remis »).</li>
+<li>Le résultat est un embed dans le salon : barre de couleur, « Spammer a été banni », Raison, Par, Durée, et le pied « Modération • message privé envoyé au membre ».</li>
+<li>Facultatif : <b>/moderation config</b> (réservé à ceux qui gèrent le serveur) ouvre un panneau pour choisir un salon de journal (identifiant, mention ou lien), le texte du message privé (variables {serveur} {action} {raison} {duree} {moderateur}), l’affichage du modérateur dans le message privé, et le résultat public ou visible de vous seul. Si le module <b>Logs du serveur</b> est actif, il note déjà les sanctions : le journal de modération ne les répète pas.</li>
 </ol>`
         : slug === 'logs'
         ? `<ol>
