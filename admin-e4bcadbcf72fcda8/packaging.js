@@ -41,7 +41,7 @@
     tickets: 'Message Content (pour que le transcript contienne le texte des messages)',
     logs: 'Server Members, Message Content (arrivées, départs, pseudos et texte des messages)',
     antiraid: 'Server Members, Message Content',
-    anniv: 'Server Members',
+    anniv: 'rien de privilégié',
     compteurs: 'Server Members',
     custom: 'Message Content',
     antidoublons: 'Message Content',
@@ -292,6 +292,17 @@
 <li><b>/inventaire</b> liste les objets et les rôles temporaires du membre. Un objet s’utilise depuis le menu : le staff est alors prévenu dans le salon staff (sans salon staff, l’objet ne peut pas être utilisé et reste dans l’inventaire).</li>
 <li>Staff : <b>/economie donner</b>, <b>/economie retirer</b> (jamais sous 0), <b>/economie reset</b> (un membre, avec l’option d’effacer aussi son inventaire) et <b>/economie reset-serveur</b> (avec confirmation). Ces actions sont consignées dans le salon staff.</li>
 <li>Les données sont dans <b>data/economie.json</b> : chaque mouvement d’argent est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. Une confirmation de virement ou d’achat ne peut servir qu’une fois, et deux actions simultanées ne peuvent pas dépenser deux fois le même argent.</li>
+</ol>`
+        : slug === 'anniv'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds ». Il ne lit jamais les messages et n’a pas besoin de la liste des membres.</li>
+<li>Donnez au bot <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b> dans le salon des annonces. Pour le rôle du jour (facultatif), ajoutez <b>Gérer les rôles</b> et placez le rôle du bot <b>au-dessus</b> du rôle d’anniversaire (Paramètres du serveur, Rôles). Le bouton Vérifier du panneau nomme ce qui manque.</li>
+<li>Un membre qui gère le serveur tape <b>/anniversaires setup</b> et colle l’identifiant, la mention ou le lien du salon (clic droit sur le salon, « Copier l’identifiant »). <b>/anniversaires change</b> déplace les annonces.</li>
+<li><b>/anniversaires config</b> ouvre le panneau (vous seul le voyez, il se met à jour sur place) : pause, salon, <b>heure d’annonce et fuseau</b> (9 h, Europe/Paris par défaut), <b>message</b> (variables {membre}, {age}, {role}, {serveur}, {date} ; la ligne qui contient {age} disparaît quand l’âge est inconnu ou privé), <b>rôle du jour</b> retiré au bout de 24 h, <b>mention</b> du membre (notification) et <b>Aperçu</b>.</li>
+<li>Les membres tapent <b>/anniversaire definir</b> (jour, mois, année facultative pour annoncer l’âge, option <b>age_prive</b> pour ne jamais l’afficher), <b>/anniversaire voir</b> et <b>/anniversaire retirer</b>. Ceux qui gèrent le serveur peuvent choisir un autre membre (option <b>membre</b>). <b>/anniversaires prochains</b> liste les prochaines dates.</li>
+<li>Chaque jour, à l’heure choisie (dans le fuseau du serveur), chaque anniversaire est annoncé une seule fois. Si le bot était arrêté ou redémarré, il rattrape au démarrage les annonces du jour dont l’heure est passée, sans doublon. Un anniversaire d’un jour entièrement manqué n’est pas annoncé le lendemain.</li>
+<li>Le 29 février est fêté le 28 février les années non bissextiles. Les membres partis sont ignorés.</li>
+<li>Les données sont dans <b>data/anniversaires.json</b> : chaque date, annonce et rôle donné est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. L’ancien fichier est repris tel quel (dates et rôles en cours).</li>
 </ol>`
         : slug === 'suggestions'
         ? `<ol>
