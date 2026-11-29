@@ -49,6 +49,7 @@
     boost: 'Server Members',
     invites: 'Server Members',
     xp: 'rien de privilégié (le texte des messages n’est jamais lu)',
+    economie: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -277,6 +278,19 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'economie'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds ».</li>
+<li>Donnez au bot <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b>. Pour vendre des rôles, ajoutez <b>Gérer les rôles</b> et placez le rôle du bot <b>au-dessus</b> des rôles vendus (Paramètres du serveur, Rôles) ; sinon l’achat est refusé sans rien débiter.</li>
+<li>Les membres tapent <b>/daily</b> (récompense quotidienne avec série), <b>/balance</b> (leur solde ou celui d’un membre), <b>/pay</b> (virement avec confirmation), <b>/boutique</b>, <b>/inventaire</b> et <b>/classement</b> (les plus riches, 10 par page).</li>
+<li><b>/daily</b> : montant de base au premier jour, puis un bonus par jour de série (par défaut 100 + 25 par jour, soit 250 au jour 7, plafonné au jour 10). On peut le récupérer toutes les 20 heures ; passé 48 heures sans récompense, la série repart à 1.</li>
+<li>Un membre qui gère le serveur tape <b>/economie config</b> : le panneau s’ouvre (vous seul le voyez) et se met à jour sur place. Boutons <b>Monnaie</b> (nom et emoji, par défaut 🪙 pièces), <b>Quotidien</b> (base, bonus par jour de série, plafond), <b>Virements</b> (minimum et maximum), <b>Salon staff</b> (identifiant, mention ou lien du salon, et un rôle à prévenir si vous le souhaitez) et <b>Boutique</b>.</li>
+<li><b>Boutique</b> (25 articles au plus) : <b>Ajouter un article</b>, puis choisissez <b>Rôle</b> (un rôle du serveur, permanent ou pour une durée comme 7j, 12h, 90 min : il est retiré tout seul à l’échéance, même après un redémarrage du bot) ou <b>Objet</b> (rangé dans l’inventaire du membre, par exemple un « Ticket giveaway »). Chaque article a un nom, un prix, un emoji et une courte description, et peut prévenir le staff à l’achat.</li>
+<li>Les membres achètent depuis le menu de <b>/boutique</b> : une confirmation visible par eux seuls précède chaque achat. Un rôle déjà possédé n’est jamais racheté ; racheter un rôle temporaire encore actif prolonge sa durée. Si Discord refuse de donner le rôle, l’achat est remboursé.</li>
+<li><b>/inventaire</b> liste les objets et les rôles temporaires du membre. Un objet s’utilise depuis le menu : le staff est alors prévenu dans le salon staff (sans salon staff, l’objet ne peut pas être utilisé et reste dans l’inventaire).</li>
+<li>Staff : <b>/economie donner</b>, <b>/economie retirer</b> (jamais sous 0), <b>/economie reset</b> (un membre, avec l’option d’effacer aussi son inventaire) et <b>/economie reset-serveur</b> (avec confirmation). Ces actions sont consignées dans le salon staff.</li>
+<li>Les données sont dans <b>data/economie.json</b> : chaque mouvement d’argent est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. Une confirmation de virement ou d’achat ne peut servir qu’une fois, et deux actions simultanées ne peuvent pas dépenser deux fois le même argent.</li>
 </ol>`
         : slug === 'xp'
         ? `<ol>
