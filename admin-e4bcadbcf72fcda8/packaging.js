@@ -53,6 +53,7 @@
     suggestions: 'rien de privilégié',
     osu: 'rien de privilégié',
     stream: 'rien de privilégié',
+    rappels: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -317,6 +318,17 @@
 <li>Pour chaque chaîne ou streamer (25 de chaque au plus), le panneau permet un <b>message personnalisé</b> avec <b>{nom}</b>, <b>{titre}</b>, <b>{lien}</b> (et <b>{jeu}</b> pour Twitch), un <b>rôle prévenu</b> propre à ce suivi (sinon le rôle par défaut), un <b>aperçu</b> et le retrait. Réglages communs : le rôle par défaut, la <b>fréquence de vérification</b> (2, 5, 10, 15, 30 ou 60 minutes, 5 par défaut), l’option <b>Live terminé</b> (le message du live passe en « a terminé son live » avec sa durée) et <b>Shorts</b>. @everyone et @here sont refusés partout.</li>
 <li>Annonces fiables : une vidéo n’est annoncée qu’une seule fois, un live Twitch une seule fois par diffusion, même après un redémarrage (l’état est écrit sur disque avant l’envoi). Au plus 3 annonces par chaîne et par passage, et rien de plus vieux que 48 heures. Un live n’est déclaré terminé qu’après deux vérifications sans lui, donc une coupure d’une minute ne cause pas de doublon. Les serveurs qui suivent la même chaîne ou le même streamer partagent la même requête ; si YouTube ou Twitch limite le débit ou tombe en panne, le module patiente tout seul et réessaie, sans doublon.</li>
 <li>Les données sont dans <b>data/annonces.json</b>. L’ID et le secret Twitch ne sont écrits que dans token.txt, jamais dans data/ ni dans un message.</li>
+</ol>`
+        : slug === 'rappels'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds » et ne lit jamais les messages. Dans les salons où l’on crée des rappels, le bot a besoin de <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b> (ce dernier seulement pour les rappels avec titre, couleur ou image). Rien à configurer : aucune installation, la commande est prête.</li>
+<li>Chaque membre tape <b>/rappel creer</b> avec <b>quand</b> et <b>message</b>. <b>Quand</b> accepte : une durée (<b>10m</b>, <b>2h</b>, <b>1j 3h</b>, <b>1h30</b>, <b>2 semaines</b>), un moment (<b>demain 9h</b>, <b>après-demain 18h</b>, <b>lundi 18h30</b>, <b>18:00</b>) ou une date (<b>25/12 18:00</b>, <b>25/12/2027 18:00</b>). Sans heure, le rappel est à 09:00. Un rappel part dans 1 minute au plus tôt et à un an au plus tard.</li>
+<li>Les heures tapées sont comprises à l’<b>heure de Paris</b> par défaut, heure d’été et d’hiver comprises. <b>/rappel fuseau nom:</b> (Paris, Montréal, Tokyo, Europe/Paris, UTC…) règle le fuseau de chacun ; les durées comme 2h n’en dépendent pas.</li>
+<li><b>lieu:ici</b> (par défaut) publie le rappel dans le salon où il a été créé, avec la mention de son auteur ; <b>lieu:mp</b> l’envoie en message privé. Si les messages privés de la personne sont fermés, le rappel est posté dans le salon d’origine avec sa mention ; si le salon n’est plus accessible, il passe en message privé. Si rien n’est possible, la personne le voit dans <b>/rappel liste</b>.</li>
+<li><b>repeter:</b> <b>quotidien</b> (chaque jour à la même heure), <b>hebdo</b> (chaque semaine, même jour et même heure) ou <b>intervalle</b> (la durée de <b>quand</b>, par exemple quand:2h : toutes les 2 heures, 15 minutes au minimum). L’heure reste la même à l’heure locale malgré le changement d’heure.</li>
+<li><b>/rappel liste</b> montre vos rappels (25 au plus) avec un bouton 🗑️ par rappel ; <b>/rappel supprimer id:</b> en supprime un. Tout est vu de vous seul.</li>
+<li>Ceux qui gèrent le serveur ont des options en plus : <b>salon:</b> (publier dans un salon choisi), <b>role:</b> (le rôle prévenu, mentionnable, ou bien le bot a « Mentionner @everyone, @here et tous les rôles »), <b>nom:</b> / <b>couleur:</b> / <b>image:</b> (un encadré avec titre, couleur et image en https), <b>/rappel liste tous:true</b> (tous les rappels du serveur) et la suppression de n’importe quel rappel. @everyone et @here ne sont jamais mentionnés, même s’ils sont écrits dans le message.</li>
+<li>Les rappels sont enregistrés tout de suite dans <b>data/rappels.json</b> et survivent aux redémarrages. Le bot vérifie toutes les 15 secondes. Un rappel échu pendant l’arrêt du bot est envoyé au redémarrage avec la mention <b>⏱️ en retard de…</b> s’il a moins de 24 heures de retard ; au-delà il n’est pas envoyé et apparaît dans <b>/rappel liste</b> (« Manqués pendant l’arrêt du bot »). Un rappel répété manqué n’est envoyé qu’une fois, puis il reprend son rythme.</li>
 </ol>`
         : slug === 'anniv'
         ? `<ol>
