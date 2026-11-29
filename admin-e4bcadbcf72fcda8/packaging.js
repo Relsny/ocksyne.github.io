@@ -54,6 +54,7 @@
     osu: 'rien de privilégié',
     stream: 'rien de privilégié',
     rappels: 'rien de privilégié',
+    candid: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -318,6 +319,17 @@
 <li>Pour chaque chaîne ou streamer (25 de chaque au plus), le panneau permet un <b>message personnalisé</b> avec <b>{nom}</b>, <b>{titre}</b>, <b>{lien}</b> (et <b>{jeu}</b> pour Twitch), un <b>rôle prévenu</b> propre à ce suivi (sinon le rôle par défaut), un <b>aperçu</b> et le retrait. Réglages communs : le rôle par défaut, la <b>fréquence de vérification</b> (2, 5, 10, 15, 30 ou 60 minutes, 5 par défaut), l’option <b>Live terminé</b> (le message du live passe en « a terminé son live » avec sa durée) et <b>Shorts</b>. @everyone et @here sont refusés partout.</li>
 <li>Annonces fiables : une vidéo n’est annoncée qu’une seule fois, un live Twitch une seule fois par diffusion, même après un redémarrage (l’état est écrit sur disque avant l’envoi). Au plus 3 annonces par chaîne et par passage, et rien de plus vieux que 48 heures. Un live n’est déclaré terminé qu’après deux vérifications sans lui, donc une coupure d’une minute ne cause pas de doublon. Les serveurs qui suivent la même chaîne ou le même streamer partagent la même requête ; si YouTube ou Twitch limite le débit ou tombe en panne, le module patiente tout seul et réessaie, sans doublon.</li>
 <li>Les données sont dans <b>data/annonces.json</b>. L’ID et le secret Twitch ne sont écrits que dans token.txt, jamais dans data/ ni dans un message.</li>
+</ol>`
+        : slug === 'candid'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds » et ne lit jamais les messages.</li>
+<li>Donnez au bot <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b> dans le salon du panneau, dans le salon de révision et dans le journal. Pour le fil de discussion (facultatif), ajoutez <b>Créer des fils publics</b> et <b>Envoyer des messages dans les fils</b>. Pour donner un rôle à l’acceptation (facultatif), ajoutez <b>Gérer les rôles</b> et placez le rôle du bot <b>au-dessus</b> du rôle donné (Paramètres du serveur, Rôles).</li>
+<li>Un membre qui gère le serveur tape <b>/candidatures setup</b> et colle l’identifiant, la mention ou le lien du salon (clic droit sur le salon, « Copier l’identifiant du salon », avec le mode développeur activé) : le panneau avec le bouton <b>Postuler</b> y est publié une seule fois. <b>/candidatures change</b> le déplace, <b>/candidatures panneau</b> le republie.</li>
+<li>Dans l’écran de réglages (vous seul le voyez), cliquez sur <b>Révision</b> et donnez l’identifiant du salon où le staff reçoit les candidatures : sans lui, personne ne peut postuler. Vous pouvez aussi régler : ouvert ou fermé, le rôle des examinateurs (prévenu à chaque candidature), le rôle donné à l’acceptation, le poste et le texte du panneau, un journal des décisions, le fil de discussion et le message privé au candidat.</li>
+<li><b>Questions</b> : une par ligne, 15 au plus. Ajoutez <b>| court</b> pour une réponse sur une ligne et <b>| facultatif</b> pour une question non obligatoire. Une fenêtre Discord ne contient que 5 questions : avec plus, le formulaire se fait en 2 ou 3 étapes, et les réponses sont gardées 30 minutes.</li>
+<li><b>Délais et âges</b> : délai avant de pouvoir repostuler après un refus (7 jours par défaut, 0 pour aucun), âge minimum du compte Discord et ancienneté minimum sur le serveur.</li>
+<li>Chaque candidature arrive dans le salon de révision avec les boutons <b>Accepter</b>, <b>Refuser</b> et <b>Mettre en attente</b>. Accepter et Refuser proposent un message facultatif, envoyé au candidat en message privé. Une décision est définitive. Un membre ne peut avoir qu’une candidature en cours. <b>/candidatures liste</b> et <b>/candidatures info</b> permettent de les retrouver.</li>
+<li>Si le message d’une candidature ou le panneau est supprimé, il est republié (à la prochaine décision, ou au démarrage du bot). Les données sont dans <b>data/candidatures.json</b> et écrites tout de suite ; l’ancienne version du module est convertie automatiquement.</li>
 </ol>`
         : slug === 'rappels'
         ? `<ol>

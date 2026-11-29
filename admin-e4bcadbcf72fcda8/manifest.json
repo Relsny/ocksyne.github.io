@@ -196,7 +196,19 @@
       "modules/boost/README.md"
     ],
     "candid": [
-      "modules/candid/commands/candidature.js",
+      "modules/candid/commands/candidatures.js",
+      "modules/candid/events/watch.js",
+      "modules/candid/lib/channel.js",
+      "modules/candid/lib/engine.js",
+      "modules/candid/lib/flow-test.js",
+      "modules/candid/lib/mocks.js",
+      "modules/candid/lib/questions.js",
+      "modules/candid/lib/selftest.js",
+      "modules/candid/lib/startup.js",
+      "modules/candid/lib/store.js",
+      "modules/candid/lib/text.js",
+      "modules/candid/lib/ui-constraints-test.js",
+      "modules/candid/lib/ui.js",
       "modules/candid/module.js",
       "modules/candid/README.md"
     ],
