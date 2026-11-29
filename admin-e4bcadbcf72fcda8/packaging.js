@@ -52,6 +52,7 @@
     economie: 'rien de privilégié',
     suggestions: 'rien de privilégié',
     osu: 'rien de privilégié',
+    stream: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -68,8 +69,8 @@
       keys.push(['LOG_CHANNEL_ID', 'Facultatif', 'Salon de logs, facultatif. Remplace Facultatif par l identifiant du salon (mode developpeur, clic droit, Copier l identifiant) pour recevoir les logs. Laisse Facultatif pour ne rien envoyer.']);
     }
     if (slugs.includes('stream')) {
-      keys.push(['TWITCH_CLIENT_ID', 'ton_twitch_client_id', 'Identifiant de l application Twitch. Uniquement pour les annonces de live.']);
-      keys.push(['TWITCH_CLIENT_SECRET', 'ton_twitch_client_secret', 'Secret de l application Twitch. YouTube n a pas besoin de clé.']);
+      keys.push(['TWITCH_CLIENT_ID', '', 'Facultatif. ID client de ton application Twitch, créée sur dev.twitch.tv/console. Sert uniquement aux annonces de live Twitch : les annonces YouTube n en ont pas besoin. Laisse vide pour ne pas utiliser Twitch.']);
+      keys.push(['TWITCH_CLIENT_SECRET', '', 'Facultatif. Secret client de la même application Twitch, à garder pour toi : il fait office de mot de passe. Laisse vide pour ne pas utiliser Twitch.']);
     }
     return keys;
   }
@@ -304,6 +305,18 @@
 <li><b>/osu profil</b> montre l’avatar, le rang mondial et le rang du pays, les pp, la précision, le nombre de parties, le niveau et le temps de jeu. <b>/osu top</b> liste les meilleurs scores par pages de cinq (boutons Précédent et Suivant, réservés à celui qui a tapé la commande) avec la beatmap, les mods, la précision, les pp et le grade. <b>/osu recent</b> montre les parties des dernières 24 heures, échecs compris. <b>/osu compare joueur:</b> compare deux joueurs critère par critère.</li>
 <li>Le module garde le jeton osu! en mémoire et le renouvelle tout seul (il dure 24 heures), garde les réponses 30 à 60 secondes pour ménager l’API, limite ses appels à 50 par minute et respecte la pause demandée par osu! s’il y en a une ; chaque membre doit aussi attendre 3 secondes entre deux commandes. Un pseudo inconnu, un service osu! en panne ou des identifiants refusés donnent un message clair, jamais une erreur brute.</li>
 <li>Le lien entre un membre Discord et son compte osu! est déclaratif : n’importe qui peut lier le pseudo de quelqu’un d’autre. Il ne sert qu’à afficher des statistiques publiques et ne donne aucun rôle ni aucun droit. Les liens sont enregistrés par serveur dans <b>data/osu.json</b> (par identifiant osu!, donc le lien suit un changement de pseudo). Votre ID client et votre secret ne sont écrits que dans token.txt, jamais dans data/ ni dans un message.</li>
+</ol>`
+        : slug === 'stream'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds ». Il ne lit jamais les messages. Dans le salon des annonces, le bot a besoin de <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b>. Pour prévenir un rôle, ce rôle doit être <b>mentionnable</b> (Paramètres du serveur, Rôles), ou le bot doit avoir <b>Mentionner @everyone, @here et tous les rôles</b>. Le bouton Vérifier du panneau nomme ce qui manque.</li>
+<li>Un membre qui gère le serveur tape <b>/annonces setup</b> et colle l’identifiant, la mention ou le lien du salon (clic droit sur le salon, « Copier l’identifiant »). <b>/annonces change</b> déplace les annonces ; <b>/annonces config</b> ouvre le panneau (vous seul le voyez) ; <b>/annonces youtube</b>, <b>/annonces twitch</b>, <b>/annonces retirer</b> et <b>/annonces liste</b> sont des raccourcis.</li>
+<li><b>YouTube n’a besoin d’aucune clé.</b> Collez un lien de chaîne (youtube.com/@pseudo ou youtube.com/channel/UC…), un @pseudo ou l’identifiant UC… : le module lit le flux public de la chaîne. Les vidéos déjà en ligne au moment de l’ajout ne sont pas annoncées, seulement les suivantes. Les Shorts sont ignorés par défaut (bouton <b>Shorts</b> du panneau). Un direct YouTube est annoncé comme une vidéo, sans mention « en direct ».</li>
+<li><b>Twitch (facultatif) : créez une application</b> (gratuite, 3 minutes). Connectez-vous sur <b>dev.twitch.tv/console</b> avec votre compte Twitch (Twitch exige que la double authentification (2FA) soit activée sur le compte : <b>Security and Privacy</b> dans les paramètres de Twitch, section Security ; rechargez ensuite la console). Dans l’onglet <b>Applications</b>, cliquez sur <b>Register Your Application</b> (« Enregistrer votre application »). Donnez un nom unique parmi toutes les applications Twitch (par exemple le nom de votre bot), mettez <b>http://localhost</b> dans <b>OAuth Redirect URLs</b> puis cliquez sur <b>Add</b> (cette adresse ne sert à rien ici), choisissez une <b>Category</b> (par exemple <b>Chat Bot</b> ou <b>Application Integration</b>) et, si Twitch le demande, le type de client <b>Confidential</b>. Cochez <b>I’m not a robot</b> puis cliquez sur <b>Create</b>.</li>
+<li>Cliquez sur <b>Manage</b> à côté de votre application : Twitch affiche l’<b>ID client</b>. Cliquez sur <b>New Secret</b> pour générer le <b>secret client</b> et <b>copiez-le tout de suite</b> : Twitch ne le réaffiche pas, mais « New Secret » en crée un autre (qui invalide l’ancien) si vous le perdez. Ne le partagez jamais : c’est le mot de passe de votre application.</li>
+<li>Dans <b>token.txt</b>, les deux lignes sont déjà là et vides : collez l’ID après <b>TWITCH_CLIENT_ID =</b> et le secret après <b>TWITCH_CLIENT_SECRET =</b>, sans guillemets ni espaces en trop, puis relancez le bot. Au démarrage, la console dit si Twitch accepte ou refuse les identifiants. Tant qu’ils sont vides, YouTube fonctionne normalement ; ajouter un streamer répond que Twitch n’est pas configuré, et les streamers déjà suivis attendent simplement.</li>
+<li>Pour chaque chaîne ou streamer (25 de chaque au plus), le panneau permet un <b>message personnalisé</b> avec <b>{nom}</b>, <b>{titre}</b>, <b>{lien}</b> (et <b>{jeu}</b> pour Twitch), un <b>rôle prévenu</b> propre à ce suivi (sinon le rôle par défaut), un <b>aperçu</b> et le retrait. Réglages communs : le rôle par défaut, la <b>fréquence de vérification</b> (2, 5, 10, 15, 30 ou 60 minutes, 5 par défaut), l’option <b>Live terminé</b> (le message du live passe en « a terminé son live » avec sa durée) et <b>Shorts</b>. @everyone et @here sont refusés partout.</li>
+<li>Annonces fiables : une vidéo n’est annoncée qu’une seule fois, un live Twitch une seule fois par diffusion, même après un redémarrage (l’état est écrit sur disque avant l’envoi). Au plus 3 annonces par chaîne et par passage, et rien de plus vieux que 48 heures. Un live n’est déclaré terminé qu’après deux vérifications sans lui, donc une coupure d’une minute ne cause pas de doublon. Les serveurs qui suivent la même chaîne ou le même streamer partagent la même requête ; si YouTube ou Twitch limite le débit ou tombe en panne, le module patiente tout seul et réessaie, sans doublon.</li>
+<li>Les données sont dans <b>data/annonces.json</b>. L’ID et le secret Twitch ne sont écrits que dans token.txt, jamais dans data/ ni dans un message.</li>
 </ol>`
         : slug === 'anniv'
         ? `<ol>
