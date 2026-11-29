@@ -39,7 +39,7 @@
     reactroles: 'Server Members (pour l’auto-rôle)',
     verif: 'Server Members, Message Content (pour lire et supprimer les codes tapés)',
     tickets: 'Message Content (pour que le transcript contienne le texte des messages)',
-    logs: 'Server Members, Message Content',
+    logs: 'Server Members, Message Content (arrivées, départs, pseudos et texte des messages)',
     moderation: 'Server Members',
     warns: 'Server Members',
     antiraid: 'Server Members, Message Content',
@@ -279,6 +279,17 @@
 <li>En choix unique, prendre un rôle retire les autres rôles du même panneau. Avec le menu déroulant, la sélection devient l’état exact des rôles du panneau.</li>
 <li>Pour l’image, envoyez une photo ou un GIF (8 Mo maximum). Le fichier est enregistré par le bot et rattaché à chaque publication. Le bouton rouge « Retirer l’image » n’apparaît que si une image est en place.</li>
 <li>Auto-rôle : tapez /roles auto. Choisissez les rôles des humains et ceux des bots (listes séparées), le délai (0 pour immédiat, ou 30, 10m, 2h… jusqu’à 24 h), le salon du journal des attributions, puis cliquez sur Activer. Le bouton Vérifier contrôle chaque rôle. Les attributions en attente survivent à un redémarrage.</li>
+</ol>`
+        : slug === 'logs'
+        ? `<ol>
+<li>Dans le portail Discord (onglet Bot, section Privileged Gateway Intents), activez <b>deux</b> intents : <b>Server Members</b> (arrivées, départs, changements de pseudo) et <b>Message Content</b> (texte des messages supprimés ou modifiés). Sans Message Content, le bot signale « contenu indisponible ».</li>
+<li>Donnez au bot les permissions <b>Voir le salon</b>, <b>Envoyer des messages</b>, <b>Intégrer des liens</b> dans chaque salon de journal, et <b>Voir les logs du serveur</b> (pour lire le modérateur et la raison des sanctions). Sans cette dernière, bannissements, débannissements et exclusions sont notés sans modérateur, et les expulsions ne peuvent pas l’être.</li>
+<li>Un membre qui peut gérer le serveur tape <b>/logs setup</b> et colle l’<b>identifiant du salon</b> (Discord : Paramètres, Avancés, Mode développeur ; puis clic droit sur le salon, Copier l’identifiant du salon). La mention ou le lien du salon fonctionnent aussi. Ce salon devient le <b>salon commun</b> à tous les journaux.</li>
+<li>Le panneau de configuration s’ouvre (vous seul le voyez) et se met à jour sur place. Neuf journaux : messages supprimés, messages modifiés, arrivées, départs, pseudos, expulsions, bannissements, débannissements, exclusions temporaires. Pour chacun : activer ou désactiver, <b>salon à part</b> (par identifiant, mention ou lien ; vide = salon commun), couleur de la barre (préréglages ou code hexadécimal).</li>
+<li><b>Exclusions</b> : salons ou catégories, rôles et bots à ne pas noter. Les bots sont ignorés par défaut. Les arrivées, départs et sanctions ne sont jamais exclus par salon.</li>
+<li>Cliquez sur <b>Vérifier</b> pour contrôler les permissions, sur <b>Envoyer un test</b> pour recevoir un exemple de chaque journal, puis sur <b>Activer les journaux</b>. Un second /logs setup est refusé : utilisez <b>/logs change</b> pour rouvrir le panneau. <b>Suspendre</b> arrête tout sans perdre vos réglages. /logs voir affiche la configuration.</li>
+<li>Chaque journal est un embed : barre de couleur, auteur, salon, contenu (tronqué aux limites de Discord), avant et après pour une modification, liens des pièces jointes, âge du compte à l’arrivée (les comptes de moins de 7 jours sont signalés), rôles au départ, modérateur et raison pour les sanctions, pied « Logs • ID » et heure.</li>
+<li>Un message dont le bot n’a pas gardé le contenu (supprimé pendant son arrêt, ou trop ancien) est noté avec « contenu indisponible ». Une suppression en masse produit un seul résumé. Les envois sont espacés et mis en file : en cas de rafale, les plus anciens sont abandonnés et un avertissement le précise. Vos réglages survivent à un redémarrage.</li>
 </ol>`
         : slug === 'tickets'
         ? `<ol>
