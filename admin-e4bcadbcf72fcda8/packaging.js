@@ -50,6 +50,7 @@
     invites: 'Server Members',
     xp: 'rien de privilégié (le texte des messages n’est jamais lu)',
     economie: 'rien de privilégié',
+    suggestions: 'rien de privilégié',
   };
 
   function keysFor(slugs) {
@@ -291,6 +292,17 @@
 <li><b>/inventaire</b> liste les objets et les rôles temporaires du membre. Un objet s’utilise depuis le menu : le staff est alors prévenu dans le salon staff (sans salon staff, l’objet ne peut pas être utilisé et reste dans l’inventaire).</li>
 <li>Staff : <b>/economie donner</b>, <b>/economie retirer</b> (jamais sous 0), <b>/economie reset</b> (un membre, avec l’option d’effacer aussi son inventaire) et <b>/economie reset-serveur</b> (avec confirmation). Ces actions sont consignées dans le salon staff.</li>
 <li>Les données sont dans <b>data/economie.json</b> : chaque mouvement d’argent est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. Une confirmation de virement ou d’achat ne peut servir qu’une fois, et deux actions simultanées ne peuvent pas dépenser deux fois le même argent.</li>
+</ol>`
+        : slug === 'suggestions'
+        ? `<ol>
+<li>Aucun intent privilégié à activer dans le portail Discord : le module n’utilise que l’intent de base « Guilds » et ne lit jamais le texte des messages.</li>
+<li>Donnez au bot <b>Voir le salon</b>, <b>Envoyer des messages</b> et <b>Intégrer des liens</b> dans le salon des suggestions. Pour le fil de discussion, ajoutez <b>Créer des fils publics</b> et <b>Envoyer des messages dans les fils</b> ; pour supprimer une suggestion, <b>Gérer les messages</b> et <b>Gérer les fils</b>. Le bouton Vérifier du panneau nomme ce qui manque.</li>
+<li>Un membre qui gère le serveur tape <b>/suggestions setup</b> et colle l’identifiant, la mention ou le lien du salon (clic droit sur le salon, « Copier l’identifiant »). <b>/suggestions change</b> déplace les nouvelles suggestions ; les anciennes restent dans l’ancien salon et gardent leurs boutons.</li>
+<li><b>/suggestions config</b> ouvre le panneau (vous seul le voyez, il se met à jour sur place) : pause, salon, <b>journal staff</b> facultatif, <b>rôle staff</b> (peut traiter les suggestions sans gérer le serveur), <b>fil de discussion</b>, <b>anonymat</b> (non, au choix du membre, toujours), <b>message privé</b> à l’auteur, <b>délai</b> entre deux idées (60 s par défaut ; le staff n’est pas limité) et longueur minimale.</li>
+<li>Les membres tapent <b>/suggestion</b>, ou cliquent sur <b>Proposer une idée</b> : le bouton se publie avec « Poster le bouton » (ou <b>/suggestions bouton</b>) dans le salon de votre choix. Chaque idée est publiée avec un numéro (#27) et des boutons 👍 / 👎 : un vote par membre, modifiable, décompte en direct.</li>
+<li>Le bouton <b>🛠️ Staff</b> sous chaque suggestion (visible de vous seul) permet d’<b>accepter</b>, de <b>refuser</b>, de mettre <b>à l’étude</b> ou <b>en attente</b>, avec une raison facultative, ou de <b>supprimer</b>. La barre de couleur change (jaune, bleu, vert, rouge), la raison s’affiche, et l’auteur reçoit la réponse en message privé. Une suggestion acceptée ou refusée ferme les votes. <b>/suggestions statut</b> et <b>/suggestions info</b> font la même chose depuis le clavier.</li>
+<li>En mode anonyme, le nom n’apparaît jamais sur la suggestion ; le staff voit toujours l’auteur (panneau 🛠️ et journal).</li>
+<li>Les données sont dans <b>data/suggestions.json</b> : chaque suggestion, vote ou décision est écrit tout de suite (écriture atomique), les réglages dans la seconde, et une dernière fois à l’arrêt du bot. Après un redémarrage, les boutons continuent de fonctionner. Les suggestions de l’ancienne version sont reprises au premier clic.</li>
 </ol>`
         : slug === 'xp'
         ? `<ol>

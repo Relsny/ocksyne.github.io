@@ -358,7 +358,19 @@
       "modules/stream/README.md"
     ],
     "suggestions": [
-      "modules/suggestions/commands/suggest.js",
+      "modules/suggestions/commands/suggestion.js",
+      "modules/suggestions/commands/suggestions.js",
+      "modules/suggestions/events/watch.js",
+      "modules/suggestions/lib/channel.js",
+      "modules/suggestions/lib/engine.js",
+      "modules/suggestions/lib/flow-test.js",
+      "modules/suggestions/lib/mocks.js",
+      "modules/suggestions/lib/selftest.js",
+      "modules/suggestions/lib/startup.js",
+      "modules/suggestions/lib/store.js",
+      "modules/suggestions/lib/text.js",
+      "modules/suggestions/lib/ui-constraints-test.js",
+      "modules/suggestions/lib/ui.js",
       "modules/suggestions/module.js",
       "modules/suggestions/README.md"
     ],
