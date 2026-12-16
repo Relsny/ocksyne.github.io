@@ -229,6 +229,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 footer a{color:var(--ink-2)}
 .disclaimer{max-width:560px;font-size:13px}
 
+/* Preuves réelles sous chaque fiche */
+.proof{grid-column:1 / -1;min-width:0}
+.proof-note{font-size:13px;color:var(--muted);margin-bottom:12px}
+.proof-row{display:flex;align-items:flex-end;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.proof figure{margin:0;flex:none;display:flex;flex-direction:column;gap:8px}
+.proof img,.proof video{display:block;width:auto;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.proof figcaption{font-size:12px;color:var(--muted);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.proof-row{scroll-behavior:auto}}
+
 /* Pourboire */
 .tip{padding:72px 0;border-top:1px solid var(--line)}
 .tip-in{display:flex;align-items:center;gap:36px}
