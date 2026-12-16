@@ -230,13 +230,17 @@ footer a{color:var(--ink-2)}
 .disclaimer{max-width:560px;font-size:13px}
 
 /* Preuves réelles sous chaque fiche */
-.proof{grid-column:1 / -1;min-width:0}
-.proof-note{font-size:13px;color:var(--muted);margin-bottom:12px}
-.proof-row{display:flex;align-items:flex-end;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-.proof figure{margin:0;flex:none;display:flex;flex-direction:column;gap:8px}
-.proof img,.proof video{display:block;width:auto;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
-.proof figcaption{font-size:12px;color:var(--muted);white-space:nowrap}
-@media (prefers-reduced-motion: reduce){.proof-row{scroll-behavior:auto}}
+.proof{grid-column:1 / -1;min-width:0;padding-top:6px}
+.proof-note{font-size:13px;color:var(--muted);margin-bottom:14px}
+.proof-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.proof figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.proof figure.wide{grid-column:1 / -1}
+.proof figure.tall{justify-self:start;width:min(100%,300px)}
+.proof img,.proof video{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#0d0e11;border-radius:12px;border:1px solid var(--line)}
+.proof figure.wide img,.proof figure.wide video{aspect-ratio:16/9}
+.proof figure.tall img{aspect-ratio:425/851}
+.proof figcaption{font-size:14px;color:var(--ink-2);line-height:1.4}
+@media (max-width:760px){.proof-row{grid-template-columns:1fr}.proof figure.tall{width:100%;max-width:300px}}
 
 /* Pourboire */
 .tip{padding:72px 0;border-top:1px solid var(--line)}
