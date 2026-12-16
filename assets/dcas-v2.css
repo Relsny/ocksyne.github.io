@@ -236,11 +236,13 @@ footer a{color:var(--ink-2)}
 .proof figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 .proof figure.wide{grid-column:1 / -1}
 .proof figure.tall{justify-self:start;width:min(100%,300px)}
-.proof img,.proof video{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#0d0e11;border-radius:12px;border:1px solid var(--line)}
-.proof figure.wide img,.proof figure.wide video{aspect-ratio:16/9}
-.proof figure.tall img{aspect-ratio:425/851}
+.proof img,.proof video{display:block;width:100%;aspect-ratio:3/5;object-fit:contain;background:#0d0d0f;border-radius:12px;border:1px solid var(--line)}
+.proof figure.banner img{aspect-ratio:2000/816;object-fit:contain;object-position:top left}
+.proof figure.wide video{aspect-ratio:1200/646;height:auto;object-fit:contain}
+.proof figure.tall img{aspect-ratio:425/690;object-fit:contain}
 .proof figcaption{font-size:14px;color:var(--ink-2);line-height:1.4}
-@media (max-width:760px){.proof-row{grid-template-columns:1fr}.proof figure.tall{width:100%;max-width:300px}}
+.proof-aside{grid-column:span 2;align-self:center;font-size:16px;color:var(--ink-2);max-width:420px}
+@media (max-width:760px){.proof-row{grid-template-columns:1fr}.proof figure.tall{width:100%;max-width:300px}.proof-aside{grid-column:auto}}
 
 /* Pourboire */
 .tip{padding:72px 0;border-top:1px solid var(--line)}
