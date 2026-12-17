@@ -241,6 +241,18 @@ footer a{color:var(--ink-2)}
 .proof figure.wide video{aspect-ratio:1200/646;height:auto;object-fit:contain}
 .proof figure.tall img{aspect-ratio:425/690;object-fit:contain}
 .proof figcaption{font-size:14px;color:var(--ink-2);line-height:1.4}
+.proof-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+.proof-head .proof-note{margin:0}
+.proof-nav{display:flex;align-items:center;gap:8px;flex:none}
+.proof-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.proof-btn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font:500 18px/1 var(--text);cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:background-color .25s,color .25s,border-color .25s}
+.proof-btn:hover:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.proof-btn:disabled{opacity:.35;cursor:default}
+.proof-row.is-carousel{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.proof-row.is-carousel:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:12px}
+.proof .proof-row.is-carousel figure{flex:0 0 min(86%,760px);scroll-snap-align:start;min-width:0}
+.proof .proof-row.is-carousel img,.proof .proof-row.is-carousel video{height:460px;width:100%;aspect-ratio:auto}
+@media (max-width:760px){.proof .proof-row.is-carousel figure{flex-basis:88%}.proof .proof-row.is-carousel img,.proof .proof-row.is-carousel video{height:340px}}
 .proof-aside{grid-column:span 2;align-self:center;font-size:16px;color:var(--ink-2);max-width:420px}
 @media (max-width:760px){.proof-row{grid-template-columns:1fr}.proof figure.tall{width:100%;max-width:300px}.proof-aside{grid-column:auto}}
 
