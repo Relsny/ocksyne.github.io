@@ -30,4 +30,17 @@
     try { localStorage.setItem('dcas-theme', dark ? 'dark' : 'light'); } catch (e) { /* navigation privée */ }
   });
   window.addEventListener('storage', function (e) { if (e.key === 'dcas-theme') showTheme(e.newValue === 'dark'); });
+
+  /* Compteur de visites anonyme : +1 à l’arrivée sur le site, rien n’est enregistré chez le visiteur */
+  var compter = function () {
+    if (location.hostname !== 'relsny.github.io' || navigator.webdriver || !window.fetch) return;
+    var entree = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+    if (entree && entree.type !== 'navigate') return; /* recharger ou revenir en arrière ne compte pas */
+    if (document.referrer.indexOf(location.origin + '/') === 0) return; /* passer d’une page du site à l’autre non plus */
+    var jour = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' });
+    ['total', 'jour-' + jour].forEach(function (cle) {
+      fetch('https://abacus.jasoncameron.dev/hit/dcas-site-relsny/' + cle, { credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () { /* service absent : le site marche pareil */ });
+    });
+  };
+  try { compter(); } catch (e) { /* jamais bloquant */ }
 })();
