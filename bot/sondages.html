@@ -23,15 +23,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/dcas-v2.css?v=15">
-<script>try{if(localStorage.getItem("dcas-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector("meta[name=theme-color]").content="#101114"}}catch(e){}</script>
+<link rel="stylesheet" href="../assets/dcas-v2.css?v=16">
+<script>try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type!=="navigate")document.documentElement.classList.add("revient");if(localStorage.getItem("dcas-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector("meta[name=theme-color]").content="#101114"}}catch(e){}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-racine="../">
 <a class="skip" href="#contenu">Aller au contenu</a>
 
+<div class="origine"><p class="wrap"><svg class="drapeau" viewBox="0 0 30 20" role="img" aria-label="Drapeau français"><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg><span>Site français, fait par un Français, pour les Français</span></p></div>
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="../index.html"><img src="../assets/logo-mark.webp" alt="" width="30" height="30">DCAS</a>
+    <div class="nav-debut"><a class="brand" href="../index.html" aria-label="DCAS, accueil"><img src="../assets/logo-mark.webp" alt="" width="30" height="30"><span>DCAS</span></a>
+    <a class="retour" href="../bots.html" data-retour><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 4 2.5 10l6 6M3 10h14.5"/></svg>Retour</a></div>
     <nav class="nav-links" aria-label="Principal">
       <a href="../bots.html" aria-current="page">Bots</a><a href="../packs.html">Packs</a><a href="../autres-services.html">Autres services</a><a href="../aide.html">Aide</a><a href="https://discord.gg/B9zvQpQFFz" target="_blank" rel="noopener">Discord</a>
     </nav>
@@ -57,7 +60,8 @@
     <aside class="achat">
       <div class="achat-prix"><b>4 €</b><span>une seule fois</span></div>
       <button class="btn btn-wide add add-grand" data-id="sondages" type="button" aria-label="Ajouter Sondages au panier"><span>Ajouter</span></button>
-      <ul><li>Livré en 2 à 3 jours</li><li>Code et guide en français</li><li>Deux retouches incluses</li><li>Paiement PayPal, prix confirmé avant</li></ul>
+      <p class="achat-calme">Tu ne paies rien ici. Le prix est confirmé sur Discord avant tout paiement.</p>
+      <ul><li>Livré en 2 à 3 jours</li><li>Code et guide en français</li><li>Deux retouches incluses</li><li>Paiement par PayPal</li></ul>
       
       <p class="achat-note">Compris dans <a href="../packs.html#gaming">Pack Gaming / osu!, 22 €</a>, <a href="../packs.html#essentiel">Pack Essentiel, 25 €</a>, <a href="../packs.html#communaute">Pack Communauté, 55 €</a> et <a href="../packs.html#ultime">Pack Ultime, 99 €</a>.</p>
     </aside>
@@ -78,10 +82,6 @@
 <div class="bot-img"><img class="entiere" src="../assets/preuves/xp-carte.webp" alt="" width="823" height="240" loading="lazy"></div>
 <div class="bot-bas"><div class="bot-txt"><h3><a href="../bot/niveaux-xp.html">Niveaux &amp; XP</a></h3><p>On parle, on gagne de l’XP, on débloque des rôles.</p></div>
 <div class="bot-prix"><b>10 €</b><small>2 captures</small><button class="add" data-id="xp" type="button" aria-label="Ajouter Niveaux &amp; XP au panier"><span>Ajouter</span></button></div></div>
-</article><article class="bot" data-cat="engage" data-prix="6" data-mots="giveaways un bouton pour participer, un tirage au sort automatique. organise des concours : un bouton pour participer, un tirage au sort automatique à la fin. animation">
-<div class="bot-img"><img src="../assets/preuves/giveaway.webp" alt="" width="490" height="338" loading="lazy"></div>
-<div class="bot-bas"><div class="bot-txt"><h3><a href="../bot/giveaways.html">Giveaways</a></h3><p>Un bouton pour participer, un tirage au sort automatique.</p></div>
-<div class="bot-prix"><b>6 €</b><small>2 captures</small><button class="add" data-id="giveaways" type="button" aria-label="Ajouter Giveaways au panier"><span>Ajouter</span></button></div></div>
 </article></div></div></section>
 </main>
 
@@ -103,15 +103,15 @@
 <footer>
   <div class="wrap pied">
     <nav aria-label="Pied de page"><a href="../bots.html">Bots</a><a href="../packs.html">Packs</a><a href="../autres-services.html">Autres services</a><a href="../composer.html">Panier</a><a href="../aide.html">Aide</a><a href="../mentions-legales.html">Mentions légales et CGV</a></nav>
-    <div class="pied-bas"><span>© 2026 DCAS, tous droits réservés, copie interdite</span>
+    <div class="pied-bas"><div><p class="pied-fr"><svg class="drapeau" viewBox="0 0 30 20" role="img" aria-label="Drapeau français"><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#e1000f" d="M20 0h10v20H20z"/></svg>Site français, fait par un Français, pour les Français</p><span>© 2026 DCAS, tous droits réservés, copie interdite</span></div>
     <p class="disclaimer">DCAS n’est affilié ni à Discord Inc. ni à osu!. Discord et osu! sont des marques de leurs propriétaires respectifs.</p></div>
   </div>
 </footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
 <div class="bar" hidden><span data-bar-text></span><a class="btn" href="../composer.html#panier">Voir mon panier</a></div>
-<script src="../assets/commun.js?v=3"></script>
+<script src="../assets/commun.js?v=4"></script>
 <script src="../assets/catalogue.js?v=5"></script>
-<script src="../assets/dcas-v2.js?v=13"></script>
+<script src="../assets/dcas-v2.js?v=14"></script>
 </body>
 </html>

@@ -9,6 +9,22 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* Retour : la page d’avant, là où elle était. Si le visiteur arrive de l’extérieur, le lien mène à la page parente. */
+  var retour = $('[data-retour]');
+  var avant = function () {
+    if (window.navigation && 'canGoBack' in window.navigation) return window.navigation.canGoBack;
+    return history.length > 1 && document.referrer.indexOf(location.origin + '/') === 0;
+  };
+  var accueil = retour.hidden;
+  var voirRetour = function () { if (accueil) retour.hidden = !avant(); };
+  retour.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !avant()) return;
+    e.preventDefault();
+    history.back();
+  });
+  window.addEventListener('pageshow', voirRetour);
+  voirRetour();
+
   /* Mode clair ou sombre : le choix reste dans ce navigateur (l’en-tête de la page le relit avant l’affichage) */
   var root = document.documentElement;
   var themeBtn = $('.theme');

@@ -54,12 +54,29 @@
     var simple = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     var existe = function (liste, nom, valeur) { return liste.some(function (b) { return b.getAttribute(nom) === valeur; }); };
     fiches.forEach(function (f) { f.mots = simple(f.getAttribute('data-mots')); f.prix = Number(f.getAttribute('data-prix')); });
-    var lu = new URLSearchParams(location.search);
-    var rayon = existe(boutons, 'data-rayon', lu.get('rayon')) ? lu.get('rayon') : '';
-    if (lu.get('ordre') === 'bas') ordre.value = 'bas';
-    if (lu.get('mot')) cherche.value = lu.get('mot');
+    var rayon, tranche;
     var premiere = function () { return groupes[ordre.value === 'bas' ? groupes.length - 1 : 0].id; };
-    var tranche = lu.get('prix') === 'tous' || rayon || cherche.value ? '' : (existe(onglets, 'data-tranche', lu.get('prix')) ? lu.get('prix') : premiere());
+    var lire = function () {
+      var lu = new URLSearchParams(location.search);
+      ordre.value = lu.get('ordre') === 'bas' ? 'bas' : 'haut';
+      cherche.value = lu.get('mot') || '';
+      rayon = existe(boutons, 'data-rayon', lu.get('rayon')) ? lu.get('rayon') : '';
+      tranche = lu.get('prix') === 'tous' || rayon || cherche.value ? '' : (existe(onglets, 'data-tranche', lu.get('prix')) ? lu.get('prix') : premiere());
+    };
+    /* Les cartes visibles glissent vers leur nouvelle place, les autres se fondent */
+    var nommer = function () {
+      fiches.forEach(function (f, i) {
+        var b = f.getBoundingClientRect();
+        f.style.viewTransitionName = b.width && b.bottom > -100 && b.top < window.innerHeight + 100 ? 'bot-' + i : '';
+      });
+    };
+    var fondu = function (faire) {
+      if (reduce || !document.startViewTransition) { faire(); return; }
+      nommer();
+      document.startViewTransition(function () { faire(); nommer(); }).finished.then(function () {
+        fiches.forEach(function (f) { f.style.viewTransitionName = ''; });
+      });
+    };
     var trier = function () {
       var sens = ordre.value === 'bas' ? 1 : -1;
       (sens === 1 ? groupes.slice().reverse() : groupes).forEach(function (g) {
@@ -68,7 +85,7 @@
         fiches.filter(function (f) { return grille.contains(f); }).sort(function (a, b) { return sens * (a.prix - b.prix); }).forEach(function (f) { grille.appendChild(f); });
       });
     };
-    var montrer = function () {
+    var montrer = function (etape) {
       var mots = simple(cherche.value).split(/\s+/).filter(Boolean);
       var n = 0;
       fiches.forEach(function (f) {
@@ -85,19 +102,47 @@
       var apres = tranche && rang[rang.map(function (g) { return g.id; }).indexOf(tranche) + 1];
       suite.hidden = !apres;
       if (apres) { suite.textContent = 'Page suivante : ' + apres.querySelector('h2').textContent.replace('De', 'de'); suite.vers = apres.id; }
+      var monte = ordre.value === 'bas';
+      ordre.classList.toggle('monte', monte);
+      $('[data-ordre-texte]').textContent = monte ? 'Du moins cher au plus cher' : 'Du plus cher au moins cher';
+      if (etape === 'lire') return;
       var q = new URLSearchParams();
       if (rayon) q.set('rayon', rayon);
       if (tranche !== premiere() && !rayon && !mots.length) q.set('prix', tranche || 'tous');
       if (ordre.value === 'bas') q.set('ordre', 'bas');
       if (cherche.value.trim()) q.set('mot', cherche.value.trim());
-      try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* ouvert depuis un fichier */ }
+      try {
+        var adresse = location.pathname + (q.toString() ? '?' + q : '') + location.hash;
+        if (etape === 'nouvelle' && adresse !== location.pathname + location.search + location.hash) history.pushState({}, '', adresse);
+        else history.replaceState(history.state, '', adresse);
+      } catch (e) { /* ouvert depuis un fichier */ }
     };
-    boutons.forEach(function (b) { b.addEventListener('click', function () { rayon = b.getAttribute('data-rayon'); tranche = rayon || cherche.value ? '' : premiere(); montrer(); }); });
-    onglets.forEach(function (b) { b.addEventListener('click', function () { tranche = b.getAttribute('data-tranche'); montrer(); }); });
-    suite.addEventListener('click', function () { tranche = suite.vers; montrer(); $('.tranches').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+    /* Changer de page de prix ou de rayon compte comme une étape : Retour y ramène, à la même hauteur */
+    var etape = function (changer, haut) {
+      try { history.replaceState({ y: window.scrollY }, ''); } catch (e) { /* ouvert depuis un fichier */ }
+      changer();
+      fondu(function () {
+        montrer('nouvelle');
+        if (haut) $('.tranches').scrollIntoView({ behavior: 'instant' });
+      });
+    };
+    boutons.forEach(function (b) { b.addEventListener('click', function () { etape(function () { rayon = b.getAttribute('data-rayon'); tranche = rayon || cherche.value ? '' : premiere(); }); }); });
+    onglets.forEach(function (b) { b.addEventListener('click', function () { etape(function () { tranche = b.getAttribute('data-tranche'); }); }); });
+    suite.addEventListener('click', function () { etape(function () { tranche = suite.vers; }, true); });
     cherche.addEventListener('input', function () { tranche = rayon || cherche.value.trim() ? '' : premiere(); montrer(); });
-    ordre.addEventListener('change', function () { trier(); if (tranche) tranche = premiere(); montrer(); });
-    $('[data-tout]').addEventListener('click', function () { rayon = ''; tranche = ''; cherche.value = ''; montrer(); });
+    ordre.addEventListener('click', function () {
+      ordre.value = ordre.value === 'bas' ? 'haut' : 'bas';
+      ordre.classList.toggle('monte', ordre.value === 'bas');
+      fondu(function () { trier(); montrer(); });
+    });
+    $('[data-tout]').addEventListener('click', function () { etape(function () { rayon = ''; tranche = ''; cherche.value = ''; }); });
+    window.addEventListener('popstate', function (e) {
+      lire();
+      trier();
+      montrer('lire');
+      if (e.state && e.state.y !== undefined) window.scrollTo({ top: e.state.y, behavior: 'instant' });
+    });
+    lire();
     if (ordre.value === 'bas') trier();
     montrer();
   })();
