@@ -172,17 +172,37 @@ window.DCAS = {
   "themeperso": {
    "name": "Thème Discord personnalisé (Vencord)",
    "price": 8,
-   "solo": true
+   "solo": "theme"
   },
   "fauxbadges": {
    "name": "Faux badges de profil (thème Vencord)",
    "price": 5,
-   "solo": true
+   "solo": "theme"
   },
   "badgesserveur": {
    "name": "Faux badges de serveur (thème Vencord)",
    "price": 5,
-   "solo": true
+   "solo": "theme"
+  },
+  "srv-ultimate": {
+   "name": "Serveur Ultimate (création ou rénovation)",
+   "price": 99.99,
+   "solo": "serveur"
+  },
+  "srv-premium": {
+   "name": "Serveur Premium (création ou rénovation)",
+   "price": 69.99,
+   "solo": "serveur"
+  },
+  "srv-standard": {
+   "name": "Serveur Standard (création ou rénovation)",
+   "price": 39.99,
+   "solo": "serveur"
+  },
+  "srv-basique": {
+   "name": "Serveur Basique (création ou rénovation)",
+   "price": 14.99,
+   "solo": "serveur"
   }
  },
  "packs": [
