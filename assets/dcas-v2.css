@@ -592,7 +592,7 @@ a.add-pack{display:inline-flex;align-items:center;text-decoration:none}
 .pied nav a{text-decoration:none}
 .pied nav a:hover{text-decoration:underline;text-underline-offset:3px}
 .pied-bas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;width:100%}
-@media (max-width:480px){.wrap{padding:0 20px}.filters{margin-inline:-20px!important;padding-inline:20px}}
+@media (max-width:480px){.wrap{padding-inline:20px}.filters{margin-inline:-20px!important;padding-inline:20px}}
 
 /* Colonnes alignées d’un hébergeur à l’autre */
 @media (min-width:881px){.host{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 210px}.host em{text-align:right}}
