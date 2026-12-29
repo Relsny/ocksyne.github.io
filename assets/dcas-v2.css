@@ -573,7 +573,7 @@ a.add-pack{display:inline-flex;align-items:center;text-decoration:none}
 /* Autres services */
 .service{padding:40px 0 48px;border-top:1px solid var(--ink);scroll-margin-top:86px}
 .service-tete{display:flex;justify-content:space-between;gap:40px}
-
+.service h2{font-size:clamp(26px,3vw,36px);line-height:1.1}
 .service-tete p{margin-top:14px;max-width:620px}
 .service-prix{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:none;text-align:right}
 .service-prix b{font:700 44px/1 var(--display);letter-spacing:-.03em}
@@ -597,16 +597,3 @@ a.add-pack{display:inline-flex;align-items:center;text-decoration:none}
 /* Colonnes alignées d’un hébergeur à l’autre */
 @media (min-width:881px){.host{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 210px}.host em{text-align:right}}
 .cart{scroll-margin-top:98px}
-
-/* Autres services : les quatre formules serveur */
-.strip a{text-decoration-color:var(--line-2);text-underline-offset:4px}
-.formules{border-top:1px solid var(--ink)}
-.formule{display:grid;grid-template-columns:230px minmax(0,1fr) 170px;gap:16px 40px;align-items:start;padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:86px}
-.formule h3{font-size:28px;line-height:1.1}
-.formule p{margin-top:8px;font-size:15px}
-.formule .points{margin:4px 0 0;grid-template-columns:1fr 1fr;gap:8px 32px;max-width:none;font-size:16px}
-.formule .service-prix b{font-size:34px}
-.service h3{font-size:clamp(24px,2.6vw,30px);line-height:1.15}
-.service h3 .neuf{letter-spacing:0}
-@media (max-width:920px){.formule{grid-template-columns:minmax(0,1fr) auto}.formule .points{grid-column:1/-1;grid-row:2}}
-@media (max-width:640px){.formule{gap:12px 16px;align-items:center}.formule > div:first-child{display:contents}.formule p{grid-column:1/-1;grid-row:2;margin:0}.formule .points{grid-template-columns:1fr;grid-row:3}.formule .service-prix{grid-column:2;grid-row:1}}

@@ -5,7 +5,7 @@
   var data = window.DCAS;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var eur = function (n) { return (n % 1 ? n.toFixed(2).replace('.', ',') : String(n)) + ' €'; };
+  var eur = function (n) { return String(n) + ' €'; };
 
   /* Avant, tout était sur une seule page : les anciens liens mènent à la bonne page */
   if (/(^|\/)(index\.html)?$/.test(location.pathname) && location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) {
@@ -121,16 +121,14 @@
     toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2600);
   };
 
-  /* Un thème ou une formule serveur se vend à part : il ne compte ni dans les packs, ni dans la réduction */
+  /* Un thème se vend à part : il ne compte ni dans les packs, ni dans la réduction */
   var isSolo = function (id) { return !!data.modules[id].solo; };
   var isModule = function (id) { return !isSolo(id); };
-  var addUp = function (ids) { return ids.reduce(function (s, id) { return s + Math.round(prices[id] * 100); }, 0) / 100; };
+  var addUp = function (ids) { return ids.reduce(function (s, id) { return s + prices[id]; }, 0); };
   var countText = function (all) {
-    var n = all.filter(isModule).length, parts = [];
-    var t = all.filter(function (id) { return data.modules[id].solo === 'theme'; }).length, v = all.length - n - t;
+    var n = all.filter(isModule).length, t = all.length - n, parts = [];
     if (n) parts.push(n + (n > 1 ? ' bots' : ' bot'));
     if (t) parts.push(t + (t > 1 ? ' thèmes' : ' thème'));
-    if (v) parts.push(v + ' serveur');
     return parts.join(' + ');
   };
 
@@ -142,7 +140,7 @@
       return p.modules.length === ids.length && p.modules.every(function (m) { return ids.indexOf(m) !== -1; });
     })[0];
     var total = matched ? matched.price : (ids.length >= data.libreMin ? Math.ceil(sum * (1 - data.libreDisc)) : sum);
-    return { sum: sum, total: Math.round((total + extra) * 100) / 100, pack: matched || null };
+    return { sum: sum, total: total + extra, pack: matched || null };
   };
 
   /* Le total glisse vers sa nouvelle valeur : réponse directe à l'ajout ou au retrait */
@@ -158,7 +156,7 @@
       if (t0 === null) t0 = t;
       var p = Math.min((t - t0) / dur, 1);
       var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = eur(p < 1 ? Math.round(from + (to - from) * e) : to);
+      el.textContent = eur(Math.round(from + (to - from) * e));
       if (p < 1) tweenRaf = requestAnimationFrame(step);
     };
     tweenRaf = requestAnimationFrame(step);
@@ -220,7 +218,7 @@
     });
     tweenTotal(r.total);
     var note;
-    if (n === 0 && selected.length) note = 'Les autres services se vendent à part : ils ne comptent ni dans les packs, ni dans la réduction.';
+    if (n === 0 && selected.length) note = 'Les thèmes se vendent à part : ils ne comptent ni dans les packs, ni dans la réduction.';
     else if (n === 0) note = 'Ajoute 5 bots pour bénéficier du Pack Libre à −25 %.';
     else if (r.pack) note = 'Prix du ' + r.pack.name + ' (valeur ' + eur(r.sum) + ').';
     else if (n >= 5) note = 'Pack Libre : −25 % dès 5 bots (valeur ' + eur(r.sum) + ').';
@@ -230,11 +228,7 @@
 
   var toggleModule = function (id) {
     var at = selected.indexOf(id);
-    if (at === -1) {
-      // Une seule formule serveur à la fois : la nouvelle remplace l’ancienne
-      if (data.modules[id].solo === 'serveur') selected = selected.filter(function (x) { return data.modules[x].solo !== 'serveur'; });
-      selected.push(id);
-    } else selected.splice(at, 1);
+    if (at === -1) selected.push(id); else selected.splice(at, 1);
     refresh();
   };
   $$('.add').forEach(function (b) {
