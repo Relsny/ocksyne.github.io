@@ -6,115 +6,173 @@ window.DCAS = {
  "modules": {
   "antidoublons": {
    "name": "Anti-doublons",
-   "price": 30
-  },
-  "bienvenue": {
-   "name": "Bienvenue & départ",
-   "price": 5
-  },
-  "reactroles": {
-   "name": "Rôles à boutons",
-   "price": 6
-  },
-  "verif": {
-   "name": "Vérification anti-bot",
-   "price": 8
-  },
-  "tickets": {
-   "name": "Tickets support",
-   "price": 12
-  },
-  "logs": {
-   "name": "Logs du serveur",
-   "price": 8
-  },
-  "moderation": {
-   "name": "Modération",
-   "price": 6
-  },
-  "warns": {
-   "name": "Avertissements",
-   "price": 6
-  },
-  "antiraid": {
-   "name": "Anti-spam & anti-raid",
-   "price": 10
+   "price": 30,
+   "page": "anti-doublons.html"
   },
   "avatars": {
    "name": "Avatars interdits",
-   "price": 20
+   "price": 20,
+   "page": "avatars-interdits.html"
   },
-  "sondages": {
-   "name": "Sondages",
-   "price": 4
-  },
-  "giveaways": {
-   "name": "Giveaways",
-   "price": 6
-  },
-  "xp": {
-   "name": "Niveaux & XP",
-   "price": 10
-  },
-  "economie": {
-   "name": "Économie",
-   "price": 12
-  },
-  "suggestions": {
-   "name": "Suggestions",
-   "price": 5
-  },
-  "anniv": {
-   "name": "Anniversaires",
-   "price": 5
-  },
-  "absences": {
-   "name": "Tableau d'absences staff",
-   "price": 8
-  },
-  "osu": {
-   "name": "Stats osu! / jeux",
-   "price": 8
+  "boutique": {
+   "name": "Boutique",
+   "price": 20,
+   "page": "boutique.html"
   },
   "vocal": {
    "name": "Sous-titres vocaux",
-   "price": 15
+   "price": 15,
+   "page": "sous-titres-vocaux.html"
   },
-  "stream": {
-   "name": "Annonces Twitch / YouTube",
-   "price": 8
+  "economie": {
+   "name": "Économie",
+   "price": 12,
+   "page": "economie.html"
   },
-  "invites": {
-   "name": "Suivi des invitations",
-   "price": 8
+  "tickets": {
+   "name": "Tickets support",
+   "price": 12,
+   "page": "tickets-support.html"
+  },
+  "antiraid": {
+   "name": "Anti-spam & anti-raid",
+   "price": 10,
+   "page": "anti-spam-anti-raid.html"
   },
   "candid": {
    "name": "Candidatures staff",
-   "price": 10
+   "price": 10,
+   "page": "candidatures-staff.html"
   },
-  "rappels": {
-   "name": "Rappel personnalisé",
-   "price": 3
+  "xp": {
+   "name": "Niveaux & XP",
+   "price": 10,
+   "page": "niveaux-xp.html"
   },
-  "boost": {
-   "name": "Message de boost",
-   "price": 3
+  "stream": {
+   "name": "Annonces Twitch / YouTube",
+   "price": 8,
+   "page": "annonces-twitch-youtube.html"
   },
-  "embed": {
-   "name": "Créateur d'embeds",
-   "price": 5
+  "logs": {
+   "name": "Logs du serveur",
+   "price": 8,
+   "page": "logs-du-serveur.html"
   },
-  "compteurs": {
-   "name": "Compteurs de membres",
-   "price": 4
+  "osu": {
+   "name": "Stats osu! / jeux",
+   "price": 8,
+   "page": "stats-osu-jeux.html"
+  },
+  "invites": {
+   "name": "Suivi des invitations",
+   "price": 8,
+   "page": "suivi-des-invitations.html"
+  },
+  "absences": {
+   "name": "Tableau d’absences staff",
+   "price": 8,
+   "page": "tableau-d-absences-staff.html"
+  },
+  "verif": {
+   "name": "Vérification anti-bot",
+   "price": 8,
+   "page": "verification-anti-bot.html"
+  },
+  "warns": {
+   "name": "Avertissements",
+   "price": 6,
+   "page": "avertissements.html"
+  },
+  "giveaways": {
+   "name": "Giveaways",
+   "price": 6,
+   "page": "giveaways.html"
+  },
+  "moderation": {
+   "name": "Modération",
+   "price": 6,
+   "page": "moderation.html"
+  },
+  "reactroles": {
+   "name": "Rôles à boutons",
+   "price": 6,
+   "page": "roles-a-boutons.html"
+  },
+  "anniv": {
+   "name": "Anniversaires",
+   "price": 5,
+   "page": "anniversaires.html"
+  },
+  "bienvenue": {
+   "name": "Bienvenue & départ",
+   "price": 5,
+   "page": "bienvenue-depart.html"
   },
   "custom": {
    "name": "Commandes personnalisées (×5)",
-   "price": 5
+   "price": 5,
+   "page": "commandes-personnalisees-5.html"
+  },
+  "embed": {
+   "name": "Créateur d’embeds",
+   "price": 5,
+   "page": "createur-d-embeds.html"
+  },
+  "suggestions": {
+   "name": "Suggestions",
+   "price": 5,
+   "page": "suggestions.html"
+  },
+  "staffactif": {
+   "name": "Activité du staff",
+   "price": 4,
+   "page": "activite-du-staff.html"
+  },
+  "compteurs": {
+   "name": "Compteurs de membres",
+   "price": 4,
+   "page": "compteurs-de-membres.html"
+  },
+  "sondages": {
+   "name": "Sondages",
+   "price": 4,
+   "page": "sondages.html"
+  },
+  "boost": {
+   "name": "Message de boost",
+   "price": 3,
+   "page": "message-de-boost.html"
+  },
+  "rappels": {
+   "name": "Rappel personnalisé",
+   "price": 3,
+   "page": "rappel-personnalise.html"
+  },
+  "sauvegarde": {
+   "name": "Sauvegarde de serveur",
+   "price": 3,
+   "page": "sauvegarde-de-serveur.html"
+  },
+  "traduction": {
+   "name": "Traduction des messages",
+   "price": 3,
+   "page": "traduction-des-messages.html"
   },
   "autostart": {
    "name": "Démarrage automatique avec le PC",
-   "price": 2
+   "price": 2,
+   "page": "demarrage-automatique-avec-le-pc.html"
+  },
+  "voctemp": {
+   "name": "Salons vocaux temporaires",
+   "price": 2,
+   "page": "salons-vocaux-temporaires.html"
+  },
+  "themeperso": {
+   "name": "Thème Discord personnalisé (Vencord)",
+   "price": 8,
+   "solo": true
   },
   "fauxbadges": {
    "name": "Faux badges de profil (thème Vencord)",
@@ -203,7 +261,12 @@ window.DCAS = {
     "embed",
     "compteurs",
     "custom",
-    "autostart"
+    "autostart",
+    "boutique",
+    "sauvegarde",
+    "traduction",
+    "staffactif",
+    "voctemp"
    ]
   }
  ],
