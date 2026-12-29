@@ -418,3 +418,4 @@ footer a{color:var(--ink-2)}
 .jeton-img{display:grid;gap:16px;justify-items:end}
 .jeton-img img{width:100%;max-width:560px;height:auto;border-radius:16px;border:1px solid var(--line)}
 @media (max-width:920px){.jeton{margin-top:64px}.jeton-ligne{grid-template-columns:1fr;gap:24px;padding:32px 0}.jeton-img{justify-items:start}}
+@media (max-width:480px){.code pre{font-size:12.5px;padding-left:18px;padding-right:18px}}

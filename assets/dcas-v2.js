@@ -10,6 +10,19 @@
   /* Les thèmes ont quitté l’accueil : les anciens liens mènent à leur nouvelle page */
   if (/^#m-(fauxbadges|badgesserveur)$/.test(location.hash) && !$(location.hash)) location.replace('autres-services.html' + location.hash);
 
+  // Lien direct : la police arrive après le premier affichage et change la hauteur des textes. On vise alors de nouveau la bonne position,
+  // sauf si le visiteur a déjà bougé ou s'il recharge la page.
+  var cible = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  var arrivee = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (cible && document.fonts && (!arrivee || arrivee.type === 'navigate')) {
+    var bouge = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+      addEventListener(type, function () { bouge = true; }, { passive: true, once: true });
+    });
+    void document.body.offsetHeight;
+    document.fonts.ready.then(function () { if (!bouge) cible.scrollIntoView(); });
+  }
+
   /* Titres de section : une seule apparition, sans effet sur le reste */
   var rv = $$('.rv');
   if ('IntersectionObserver' in window && !reduce) {
