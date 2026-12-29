@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcas-v2.css?v=8">
+<link rel="stylesheet" href="assets/dcas-v2.css?v=9">
 <script>try{if(localStorage.getItem("dcas-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector("meta[name=theme-color]").content="#101114"}}catch(e){}</script>
 </head>
 <body>
@@ -390,7 +390,7 @@
       <ul>
         <li>Un dossier par module, avec le code lisible.</li>
         <li>Un guide GUIDE.html en français : installation, commandes, permissions.</li>
-        <li>Deux lanceurs, Mac et Windows, et un fichier pour coller le jeton.</li>
+        <li>Deux lanceurs, Mac et Windows, et un fichier pour coller le token.</li>
       </ul>
     </div>
     <div class="code">
@@ -400,6 +400,13 @@
 <span class="k">DISCORD_CLIENT_ID</span> = <span class="s">ton_id_application</span>
 <span class="k">DISCORD_GUILD_ID</span> = <span class="s"></span></pre>
     </div>
+  </div>
+  <div class="wrap jeton" id="token">
+    <h3>Où trouver ce qu’il faut coller dans token.txt</h3>
+    <div class="jeton-ligne"><div><h4>Crée ton bot</h4><p>Va sur <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">le portail de Discord</a> et connecte-toi. Clique sur « Nouvelle application », puis donne-lui un nom.</p></div><div class="jeton-img"><img src="assets/token/1-application.webp" alt="Le bouton « Nouvelle application », en haut à droite du portail de Discord" width="1120" height="230" loading="lazy"></div></div>
+    <div class="jeton-ligne"><div><h4><code>DISCORD_TOKEN</code></h4><p>C’est le mot de passe de ton bot. Ouvre « Bot », clique sur « Réinitialiser le token » et confirme. Copie tout de suite le texte affiché : Discord ne le montre qu’une fois.</p><p class="garde">Ne l’envoie à personne, même pas à DCAS. Si quelqu’un l’a vu, réinitialise-le : l’ancien ne marchera plus.</p></div><div class="jeton-img"><img src="assets/token/2-token.webp" alt="1. Le menu « Bot ». 2. Le bouton « Réinitialiser le token »" width="1120" height="712" loading="lazy"></div></div>
+    <div class="jeton-ligne"><div><h4><code>DISCORD_CLIENT_ID</code></h4><p>Sur le même site, ouvre « Informations générales ». Sous « Identifiant d’application », clique sur « Copier ».</p></div><div class="jeton-img"><img src="assets/token/3-id-application.webp" alt="1. Le menu « Informations générales ». 2. Le bouton « Copier » sous « Identifiant d’application »" width="1120" height="676" loading="lazy"></div></div>
+    <div class="jeton-ligne"><div><h4><code>DISCORD_GUILD_ID</code> <span>facultatif</span></h4><p>C’est l’identifiant de ton serveur. Avec lui, les commandes du bot apparaissent tout de suite. Sans lui, compte jusqu’à une heure.</p><p>Dans les paramètres de Discord, ouvre « Développeur » (ou « Avancés » selon ta version) et active le mode développeur.</p><p>Ensuite, clique sur le nom de ton serveur, en haut à gauche. Tout en bas du menu, ouvre « Copier les infos du serveur », puis clique sur « Copier l’identifiant du serveur ».</p></div><div class="jeton-img"><img src="assets/token/4-mode-developpeur.webp" alt="1. La section « Développeur » des paramètres de Discord. 2. L’interrupteur « Mode développeur »" width="1120" height="512" loading="lazy"><img src="assets/token/5-id-serveur.webp" alt="1. Le nom du serveur. 2. « Copier les infos du serveur », tout en bas du menu. 3. « Copier l’identifiant du serveur »" width="1120" height="774" loading="lazy"></div></div>
   </div>
 </section>
 

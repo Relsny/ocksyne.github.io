@@ -404,3 +404,17 @@ footer a{color:var(--ink-2)}
 .page-tete p{margin-top:24px;font-size:19px;max-width:560px}
 .ailleurs{margin-top:32px;font-size:16px}
 @media (max-width:880px){.page-tete{padding:48px 0 32px}.page-tete p{margin-top:16px;font-size:18px}}
+
+/* Où trouver le token et les identifiants */
+.jeton{margin-top:88px}
+.jeton h3{font-size:clamp(26px,3vw,36px);max-width:20ch;line-height:1.1}
+.jeton-ligne{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start;padding:40px 0;border-bottom:1px solid var(--line)}
+.jeton h3 + .jeton-ligne{margin-top:36px;border-top:1px solid var(--ink)}
+.jeton h4{margin:0;font:700 20px/1.3 var(--display);letter-spacing:-.01em}
+.jeton h4 code{font:600 17px/1.4 "SF Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere}
+.jeton h4 span{font:400 14px/1 var(--text);letter-spacing:0;color:var(--muted);margin-left:6px}
+.jeton p{margin-top:12px;font-size:16px;max-width:460px}
+.jeton .garde{color:var(--ink);font-weight:600}
+.jeton-img{display:grid;gap:16px;justify-items:end}
+.jeton-img img{width:100%;max-width:560px;height:auto;border-radius:16px;border:1px solid var(--line)}
+@media (max-width:920px){.jeton{margin-top:64px}.jeton-ligne{grid-template-columns:1fr;gap:24px;padding:32px 0}.jeton-img{justify-items:start}}
