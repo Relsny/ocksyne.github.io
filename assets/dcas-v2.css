@@ -110,6 +110,8 @@ p{margin:0;text-wrap:pretty;color:var(--ink-2)}
 [data-theme="dark"] .theme::before{transform:translateX(32px)}
 [data-theme="dark"] .theme .sun{color:var(--muted)}
 [data-theme="dark"] .theme .moon{color:var(--bg)}
+@media (max-width:400px){.nav-links{gap:4px}.nav-links a{font-size:13px}}
+@media (max-width:340px){.nav-links a{font-size:12px}}
 @media (max-width:480px){.nav-end{gap:10px}.nav .btn{white-space:nowrap}.nav .long{display:none}}
 @media (max-width:350px){.nav .btn{display:none}}
 /* Au changement de mode, toutes les couleurs se fondent ensemble pendant que le rond glisse.
@@ -290,6 +292,7 @@ p{margin:0;text-wrap:pretty;color:var(--ink-2)}
 .final{padding:112px 0}
 .final-in{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;border-top:1px solid var(--ink);padding-top:48px}
 @media (max-width:820px){.final-in{grid-template-columns:1fr}}
+.final-cta{display:flex;flex-wrap:wrap;gap:12px}
 .final h2{font-size:clamp(40px,6vw,84px)}
 .final p{margin-top:18px;font-size:18px;max-width:520px}
 
