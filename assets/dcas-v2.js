@@ -55,13 +55,26 @@
     toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2600);
   };
 
-  var priceFor = function (ids) {
-    var sum = ids.reduce(function (s, id) { return s + prices[id]; }, 0);
+  /* Un thème se vend à part : il ne compte ni dans les packs, ni dans la réduction */
+  var isSolo = function (id) { return !!data.modules[id].solo; };
+  var isModule = function (id) { return !isSolo(id); };
+  var addUp = function (ids) { return ids.reduce(function (s, id) { return s + prices[id]; }, 0); };
+  var countText = function (all) {
+    var n = all.filter(isModule).length, t = all.length - n, parts = [];
+    if (n) parts.push(n + (n > 1 ? ' modules' : ' module'));
+    if (t) parts.push(t + (t > 1 ? ' thèmes' : ' thème'));
+    return parts.join(' + ');
+  };
+
+  var priceFor = function (all) {
+    var ids = all.filter(isModule);
+    var extra = addUp(all.filter(isSolo));
+    var sum = addUp(ids);
     var matched = packs.filter(function (p) {
       return p.modules.length === ids.length && p.modules.every(function (m) { return ids.indexOf(m) !== -1; });
     })[0];
     var total = matched ? matched.price : (ids.length >= data.libreMin ? Math.ceil(sum * (1 - data.libreDisc)) : sum);
-    return { sum: sum, total: total, pack: matched || null };
+    return { sum: sum, total: total + extra, pack: matched || null };
   };
 
   /* Le total glisse vers sa nouvelle valeur : réponse directe à l'ajout ou au retrait */
@@ -96,8 +109,8 @@
 
   var refresh = function () {
     var r = priceFor(selected);
-    var n = selected.length;
-    $('[data-cart-count]').textContent = n === 0 ? 'Aucun module choisi' : (n + (n > 1 ? ' modules' : ' module'));
+    var n = selected.filter(isModule).length;
+    $('[data-cart-count]').textContent = countText(selected) || 'Aucun module choisi';
     var list = $('[data-cart-list]');
     list.innerHTML = '';
     selected.forEach(function (id) {
@@ -119,7 +132,7 @@
     else if (n >= 5) note = 'Pack Libre : −25 % dès 5 modules (valeur ' + eur(r.sum) + ').';
     else note = 'Encore ' + (5 - n) + ' module' + (5 - n > 1 ? 's' : '') + ' pour le Pack Libre à −25 %.';
     $('[data-cart-note]').textContent = note;
-    $('[data-bar-text]').textContent = n + (n > 1 ? ' modules' : ' module') + ' · ' + eur(r.total);
+    $('[data-bar-text]').textContent = countText(selected) + ' · ' + eur(r.total);
     showBar();
     $$('.add').forEach(function (b) {
       var on = selected.indexOf(b.getAttribute('data-id')) !== -1;
@@ -147,7 +160,7 @@
     b.addEventListener('click', function () {
       var pack = packs.filter(function (p) { return p.id === b.getAttribute('data-pack'); })[0];
       if (!pack) return;
-      selected = pack.modules.slice();
+      selected = pack.modules.concat(selected.filter(isSolo));
       refresh();
       notify(pack.name + ' ajouté au panier.');
       $('#composeur').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -161,7 +174,7 @@
     var r = priceFor(selected);
     var lines = ['Bonjour, je voudrais commander :', ''];
     selected.forEach(function (id) { lines.push('• ' + data.modules[id].name); });
-    lines.push('', 'Total : ' + eur(r.total) + (r.pack ? ' (' + r.pack.name + ')' : ''));
+    lines.push('', 'Total : ' + eur(r.total) + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + thème' : '') + ')' : ''));
     var text = lines.join('\n');
     var ok = function () { notify('Message copié. Envoie-le à @sir_ocksyne sur Discord.'); };
     var secours = function () {
