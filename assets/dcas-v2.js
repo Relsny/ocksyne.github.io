@@ -174,7 +174,7 @@
     var r = priceFor(selected);
     var lines = ['Bonjour, je voudrais commander :', ''];
     selected.forEach(function (id) { lines.push('• ' + data.modules[id].name); });
-    lines.push('', 'Total : ' + eur(r.total) + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + thème' : '') + ')' : ''));
+    lines.push('', 'Total : ' + eur(r.total) + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + ' + countText(selected.filter(isSolo)) : '') + ')' : ''));
     var text = lines.join('\n');
     var ok = function () { notify('Message copié. Envoie-le à @sir_ocksyne sur Discord.'); };
     var secours = function () {
