@@ -2,11 +2,13 @@
   'use strict';
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var dataEl = document.getElementById('dcas-data');
-  var data = JSON.parse(dataEl.textContent);
+  var data = window.DCAS;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var eur = function (n) { return String(n) + ' €'; };
+
+  /* Les thèmes ont quitté l’accueil : les anciens liens mènent à leur nouvelle page */
+  if (/^#m-(fauxbadges|badgesserveur)$/.test(location.hash) && !$(location.hash)) location.replace('autres-services.html' + location.hash);
 
   /* Titres de section : une seule apparition, sans effet sur le reste */
   var rv = $$('.rv');
@@ -43,7 +45,17 @@
   var prices = {};
   Object.keys(data.modules).forEach(function (id) { prices[id] = data.modules[id].price; });
   var packs = data.packs.concat(data.tpacks);
-  var selected = [];
+  /* Le panier suit le visiteur d’une page à l’autre, et s’efface quand il ferme l’onglet */
+  var readCart = function () {
+    try {
+      var ids = JSON.parse(sessionStorage.getItem('dcas-panier')) || [];
+      return ids.filter(function (id, i) { return data.modules[id] && ids.indexOf(id) === i; });
+    } catch (e) { return []; }
+  };
+  var saveCart = function () {
+    try { sessionStorage.setItem('dcas-panier', JSON.stringify(selected)); } catch (e) { /* navigation privée */ }
+  };
+  var selected = readCart();
   var shownTotal = 0;
   var tweenRaf = null;
   var toast = $('.toast');
@@ -108,9 +120,10 @@
   }
 
   var refresh = function () {
+    saveCart();
     var r = priceFor(selected);
     var n = selected.filter(isModule).length;
-    $('[data-cart-count]').textContent = countText(selected) || 'Aucun module choisi';
+    $('[data-cart-count]').textContent = countText(selected) || 'Ton panier est vide';
     var list = $('[data-cart-list]');
     list.innerHTML = '';
     selected.forEach(function (id) {
@@ -122,12 +135,20 @@
       amount.style.fontStyle = 'normal';
       amount.textContent = eur(prices[id]);
       row.appendChild(name);
+      var off = document.createElement('button');
+      off.type = 'button';
+      off.className = 'cart-off';
+      off.textContent = '×';
+      off.setAttribute('aria-label', 'Retirer ' + data.modules[id].name);
+      off.addEventListener('click', function () { toggleModule(id); ($('.cart-off') || $('[data-copy]')).focus({ preventScroll: true }); });
       row.appendChild(amount);
+      row.appendChild(off);
       list.appendChild(row);
     });
     tweenTotal(r.total);
     var note;
-    if (n === 0) note = 'Ajoute 5 modules pour bénéficier du Pack Libre à −25 %.';
+    if (n === 0 && selected.length) note = 'Les thèmes se vendent à part : ils ne comptent ni dans les packs, ni dans la réduction.';
+    else if (n === 0) note = 'Ajoute 5 modules pour bénéficier du Pack Libre à −25 %.';
     else if (r.pack) note = 'Prix du ' + r.pack.name + ' (valeur ' + eur(r.sum) + ').';
     else if (n >= 5) note = 'Pack Libre : −25 % dès 5 modules (valeur ' + eur(r.sum) + ').';
     else note = 'Encore ' + (5 - n) + ' module' + (5 - n > 1 ? 's' : '') + ' pour le Pack Libre à −25 %.';
@@ -170,7 +191,7 @@
 
   /* Copier le message de commande */
   $('[data-copy]').addEventListener('click', function () {
-    if (!selected.length) { notify('Choisis au moins un module.'); return; }
+    if (!selected.length) { notify('Ajoute d’abord quelque chose au panier.'); return; }
     var r = priceFor(selected);
     var lines = ['Bonjour, je voudrais commander :', ''];
     selected.forEach(function (id) { lines.push('• ' + data.modules[id].name); });
@@ -192,7 +213,10 @@
     else secours();
   });
 
+  shownTotal = priceFor(selected).total;
   refresh();
+  /* Bouton Retour : la page revient telle quelle, on relit le panier */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { selected = readCart(); refresh(); } });
 })();
 
 /* Captures de l’anti-doublons : les flèches avancent d’un écran */
