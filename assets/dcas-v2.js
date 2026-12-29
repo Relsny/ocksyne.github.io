@@ -184,6 +184,7 @@
     return parts.join(' + ');
   };
 
+  var taux = Math.round(data.libreDisc * 100), remise = taux + ' %';
   var priceFor = function (all) {
     var ids = all.filter(isModule);
     var extra = addUp(all.filter(isSolo));
@@ -191,9 +192,9 @@
     var matched = packs.filter(function (p) {
       return p.modules.length === ids.length && p.modules.every(function (m) { return ids.indexOf(m) !== -1; });
     })[0];
-    var total = matched ? matched.price : (ids.length >= data.libreMin ? Math.ceil(sum * (1 - data.libreDisc)) : sum);
+    var total = matched ? matched.price : (ids.length >= data.libreMin ? Math.floor(sum * (100 - taux) / 100) : sum); /* à l’euro du dessous : jamais moins que la réduction promise */
     var full = sum + extra, saved = full - total - extra;
-    return { full: full, saved: saved, percent: saved > 0 ? Math.round(saved / full * 100) : 0, total: total + extra, pack: matched || null };
+    return { full: full, saved: saved, etiquette: saved > 0 ? (matched ? 'Prix pack' : '−' + remise) : '', total: total + extra, pack: matched || null };
   };
 
   /* Le total glisse vers sa nouvelle valeur : réponse directe à l'ajout ou au retrait */
@@ -239,11 +240,11 @@
     barCount.className = 'bar-n';
     barCount.textContent = countText(selected) + ', ';
     barText.replaceChildren(barCount, eur(r.total));
-    barText.classList.toggle('reduit', r.saved > 0);
-    if (r.saved > 0) {
+    barText.classList.toggle('reduit', !!r.etiquette);
+    if (r.etiquette) {
       var off = document.createElement('b');
       off.className = 'promo';
-      off.textContent = '−' + r.percent + ' %';
+      off.textContent = r.etiquette;
       barText.append(' ', off);
     }
     showBar();
@@ -285,14 +286,14 @@
     $('[data-cart-total]').classList.toggle('promo', promo);
     $('[data-cart-full]').hidden = $('[data-cart-saved]').hidden = !promo;
     $('[data-cart-full]').lastElementChild.textContent = eur(r.full);
-    $('[data-cart-saved]').firstElementChild.textContent = '−' + r.percent + ' %';
+    $('[data-cart-saved]').firstElementChild.textContent = r.etiquette;
     $('[data-cart-saved]').lastElementChild.textContent = 'Tu économises ' + eur(r.saved);
     var note;
     if (n === 0 && selected.length) note = 'Les thèmes se vendent à part : ils ne comptent ni dans les packs, ni dans la réduction.';
-    else if (n === 0) note = 'Ajoute 5 bots pour bénéficier du Pack Libre à −25 %.';
-    else if (r.pack) note = 'C’est le prix du ' + r.pack.name + '.';
-    else if (n >= 5) note = 'Pack Libre : −25 % sur les bots dès 5 bots, arrondi à l’euro.';
-    else note = 'Encore ' + (5 - n) + ' bot' + (5 - n > 1 ? 's' : '') + ' pour le Pack Libre à −25 %.';
+    else if (n === 0) note = 'Dès 5 bots, tu as −' + remise + ' sur tous tes bots.';
+    else if (r.pack) note = 'Tes ' + n + ' bots forment le ' + r.pack.name + ' : tu paies le prix du pack.';
+    else if (n >= 5) note = 'Pack Libre : −' + remise + ' sur tes bots, arrondi à l’euro du dessous.';
+    else note = 'Encore ' + (5 - n) + ' bot' + (5 - n > 1 ? 's' : '') + ' pour avoir −' + remise + ' sur tous tes bots.';
     $('[data-cart-note]').textContent = note;
   };
 
@@ -324,7 +325,7 @@
     var r = priceFor(selected);
     var lines = ['Bonjour, je voudrais commander :', ''];
     selected.forEach(function (id) { lines.push('• ' + data.modules[id].name); });
-    lines.push('', 'Total : ' + eur(r.total) + (r.saved > 0 ? ' au lieu de ' + eur(r.full) + ', −' + r.percent + ' %' : '') + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + ' + countText(selected.filter(isSolo)) : '') + ')' : ''));
+    lines.push('', 'Total : ' + eur(r.total) + (r.saved > 0 ? ' au lieu de ' + eur(r.full) + (r.pack ? '' : ', −' + remise) : '') + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + ' + countText(selected.filter(isSolo)) : '') + ')' : ''));
     var text = lines.join('\n');
     var ok = function () { notify('Message copié. Envoie-le à @sir_ocksyne sur Discord.'); };
     var secours = function () {

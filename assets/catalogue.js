@@ -2,7 +2,7 @@
 window.DCAS = {
  "discord": "sir_ocksyne",
  "libreMin": 5,
- "libreDisc": 0.25,
+ "libreDisc": 0.12,
  "modules": {
   "antidoublons": {
    "name": "Anti-doublons",

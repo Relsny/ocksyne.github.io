@@ -257,6 +257,7 @@ p{margin:0;text-wrap:pretty;color:var(--ink-2)}
 .cart-saved b,.bar .promo{padding:3px 9px;border-radius:7px;background:#2fe07f;color:#06250f;font-weight:700;font-variant-numeric:tabular-nums}
 .bar .promo{margin-left:4px;font-size:13px}
 @media (max-width:480px){.bar .reduit .bar-n{display:none}}
+@media (max-width:374px){.bar .bar-n{display:none}}
 @media (forced-colors:active){.cart-total b.promo{background:none;color:CanvasText}}
 .cart-note{font-size:14px;color:var(--muted);min-height:44px;margin-bottom:20px}
 .cart .btn + .btn{margin-top:10px}
