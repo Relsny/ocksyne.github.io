@@ -192,7 +192,6 @@ window.DCAS = {
   {
    "id": "essentiel",
    "name": "Pack Essentiel",
-   "price": 25,
    "modules": [
     "bienvenue",
     "reactroles",
@@ -204,12 +203,12 @@ window.DCAS = {
     "custom",
     "boost",
     "autostart"
-   ]
+   ],
+   "price": 42
   },
   {
    "id": "communaute",
    "name": "Pack Communauté",
-   "price": 55,
    "modules": [
     "bienvenue",
     "reactroles",
@@ -230,12 +229,12 @@ window.DCAS = {
     "absences",
     "invites",
     "rappels"
-   ]
+   ],
+   "price": 100
   },
   {
    "id": "ultime",
    "name": "Pack Ultime",
-   "price": 99,
    "modules": [
     "antidoublons",
     "bienvenue",
@@ -270,14 +269,14 @@ window.DCAS = {
     "traduction",
     "staffactif",
     "voctemp"
-   ]
+   ],
+   "price": 232
   }
  ],
  "tpacks": [
   {
    "id": "streamer",
    "name": "Pack Streamer",
-   "price": 20,
    "modules": [
     "stream",
     "bienvenue",
@@ -286,12 +285,12 @@ window.DCAS = {
     "compteurs",
     "giveaways",
     "boost"
-   ]
+   ],
+   "price": 32
   },
   {
    "id": "gaming",
    "name": "Pack Gaming / osu!",
-   "price": 22,
    "modules": [
     "osu",
     "xp",
@@ -299,12 +298,12 @@ window.DCAS = {
     "sondages",
     "bienvenue",
     "reactroles"
-   ]
+   ],
+   "price": 34
   },
   {
    "id": "secu",
    "name": "Pack Sécurité",
-   "price": 45,
    "modules": [
     "verif",
     "antiraid",
@@ -313,7 +312,8 @@ window.DCAS = {
     "warns",
     "avatars",
     "antidoublons"
-   ]
+   ],
+   "price": 77
   }
  ]
 };

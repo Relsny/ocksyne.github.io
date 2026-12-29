@@ -194,7 +194,7 @@
     })[0];
     var total = matched ? matched.price : (ids.length >= data.libreMin ? Math.floor(sum * (100 - taux) / 100) : sum); /* à l’euro du dessous : jamais moins que la réduction promise */
     var full = sum + extra, saved = full - total - extra;
-    return { full: full, saved: saved, etiquette: saved > 0 ? (matched ? 'Prix pack' : '−' + remise) : '', total: total + extra, pack: matched || null };
+    return { full: full, saved: saved, etiquette: saved > 0 ? '−' + remise : '', total: total + extra, pack: matched || null };
   };
 
   /* Le total glisse vers sa nouvelle valeur : réponse directe à l'ajout ou au retrait */
@@ -291,7 +291,7 @@
     var note;
     if (n === 0 && selected.length) note = 'Les thèmes se vendent à part : ils ne comptent ni dans les packs, ni dans la réduction.';
     else if (n === 0) note = 'Dès 5 bots, tu as −' + remise + ' sur tous tes bots.';
-    else if (r.pack) note = 'Tes ' + n + ' bots forment le ' + r.pack.name + ' : tu paies le prix du pack.';
+    else if (r.pack) note = 'Tes ' + n + ' bots forment le ' + r.pack.name + ' : −' + remise + ', arrondi à l’euro du dessous.';
     else if (n >= 5) note = 'Pack Libre : −' + remise + ' sur tes bots, arrondi à l’euro du dessous.';
     else note = 'Encore ' + (5 - n) + ' bot' + (5 - n > 1 ? 's' : '') + ' pour avoir −' + remise + ' sur tous tes bots.';
     $('[data-cart-note]').textContent = note;
@@ -325,7 +325,7 @@
     var r = priceFor(selected);
     var lines = ['Bonjour, je voudrais commander :', ''];
     selected.forEach(function (id) { lines.push('• ' + data.modules[id].name); });
-    lines.push('', 'Total : ' + eur(r.total) + (r.saved > 0 ? ' au lieu de ' + eur(r.full) + (r.pack ? '' : ', −' + remise) : '') + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + ' + countText(selected.filter(isSolo)) : '') + ')' : ''));
+    lines.push('', 'Total : ' + eur(r.total) + (r.saved > 0 ? ' au lieu de ' + eur(r.full) + ', −' + remise : '') + (r.pack ? ' (' + r.pack.name + (selected.some(isSolo) ? ' + ' + countText(selected.filter(isSolo)) : '') + ')' : ''));
     var text = lines.join('\n');
     var ok = function () { notify('Message copié. Envoie-le à @sir_ocksyne sur Discord.'); };
     var secours = function () {
