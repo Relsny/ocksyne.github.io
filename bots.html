@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcas-v2.css?v=14">
+<link rel="stylesheet" href="assets/dcas-v2.css?v=15">
 <script>try{if(localStorage.getItem("dcas-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector("meta[name=theme-color]").content="#101114"}}catch(e){}</script>
 </head>
 <body data-racine="">
@@ -49,10 +49,10 @@
 <section class="page-tete serre"><div class="wrap"><h1>Les 33 bots</h1><p>Rangés par prix. Le prix affiché est celui que tu paies, une seule fois. Dès 5 bots, le panier baisse de 25 %.</p></div></section>
 <section class="block court" id="catalogue" style="padding-top:0">
   <div class="wrap">
+    <div class="tranches" role="group" aria-label="Choisir une tranche de prix"><button type="button" data-tranche="grands" aria-pressed="true"><b>De 15 à 30 €</b><span>4 bots</span></button><button type="button" data-tranche="moyens" aria-pressed="false"><b>De 6 à 12 €</b><span>15 bots</span></button><button type="button" data-tranche="petits" aria-pressed="false"><b>De 2 à 5 €</b><span>14 bots</span></button><button type="button" data-tranche="" aria-pressed="false"><b>Tous les prix</b><span>33 bots</span></button></div>
     <div class="outils">
       <div class="filters" role="group" aria-label="Filtrer par rayon"><button class="filter" type="button" data-rayon="" aria-pressed="true">Tous</button><button class="filter" type="button" data-rayon="accueil" aria-pressed="false">Accueillir</button><button class="filter" type="button" data-rayon="secu" aria-pressed="false">Protéger</button><button class="filter" type="button" data-rayon="support" aria-pressed="false">Gérer le staff</button><button class="filter" type="button" data-rayon="engage" aria-pressed="false">Animer</button><button class="filter" type="button" data-rayon="vente" aria-pressed="false">Vendre</button><button class="filter" type="button" data-rayon="gaming" aria-pressed="false">Jeux et créateurs</button><button class="filter" type="button" data-rayon="utils" aria-pressed="false">Simplifier</button></div>
       <div class="outils-l">
-        <label>Budget par bot<select data-budget><option value="">Tous les prix</option><option value="3">3 € ou moins</option><option value="5">5 € ou moins</option><option value="10">10 € ou moins</option><option value="20">20 € ou moins</option></select></label>
         <label>Ordre<select data-ordre><option value="haut">Du plus cher au moins cher</option><option value="bas">Du moins cher au plus cher</option></select></label>
         <label>Chercher<input type="search" data-cherche placeholder="ticket, vocal, raid…" autocomplete="off"></label>
       </div>
@@ -60,108 +60,142 @@
     <p class="compte" data-compte role="status">33 bots</p>
     <div data-rayons>
 <section class="rayon" id="grands"><header><h2>De 15 à 30 €</h2><p>Les bots les plus complets.</p></header><div class="grille"><article class="bot" data-cat="secu" data-prix="30" data-mots="anti-doublons trouve les messages en double et efface les copies. repère les messages en double dans un salon, plusieurs salons ou des catégories entières. le plus récent est supprimé. exact compare l’empreinte. avancé ajoute la ressemblance. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/anti-doublons.html">Anti-doublons</a></h3><p>Trouve les messages en double et efface les copies.</p><small>8 vraies captures</small></div>
-<div class="bot-prix"><b>30 €</b><button class="add" data-id="antidoublons" type="button" aria-label="Ajouter Anti-doublons au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/doublon-2-detecte.webp" alt="" width="1340" height="890" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/anti-doublons.html">Anti-doublons</a></h3><p>Trouve les messages en double et efface les copies.</p></div>
+<div class="bot-prix"><b>30 €</b><small>8 captures</small><button class="add" data-id="antidoublons" type="button" aria-label="Ajouter Anti-doublons au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="20" data-mots="avatars interdits expulse les comptes qui portent un avatar interdit. dès le lancement, les avatars sont contrôlés. une photo trop proche d’une image interdite, ou l’avatar discord par défaut, entraîne une exclusion. ce n’est pas un bannissement. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/avatars-interdits.html">Avatars interdits</a></h3><p>Expulse les comptes qui portent un avatar interdit.</p><small>3 vraies captures</small></div>
-<div class="bot-prix"><b>20 €</b><button class="add" data-id="avatars" type="button" aria-label="Ajouter Avatars interdits au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/avatars-03-commande.webp" alt="" width="1520" height="920" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/avatars-interdits.html">Avatars interdits</a></h3><p>Expulse les comptes qui portent un avatar interdit.</p></div>
+<div class="bot-prix"><b>20 €</b><small>3 captures</small><button class="add" data-id="avatars" type="button" aria-label="Ajouter Avatars interdits au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="vente" data-prix="20" data-mots="boutique vitrine, commandes, suivi et avis, dans discord. ta vitrine dans discord. le client choisit un produit, clique sur « commander », et un salon privé s’ouvre avec toi. le bot suit la commande jusqu’à l’avis. vente">
-<div class="bot-txt"><h3><a href="bot/boutique.html">Boutique</a><span class="neuf">Nouveau</span></h3><p>Vitrine, commandes, suivi et avis, dans Discord.</p><small>4 vraies captures</small></div>
-<div class="bot-prix"><b>20 €</b><button class="add" data-id="boutique" type="button" aria-label="Ajouter Boutique au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/boutique-3-formulaire.webp" alt="" width="954" height="1112" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/boutique.html">Boutique</a><span class="neuf">Nouveau</span></h3><p>Vitrine, commandes, suivi et avis, dans Discord.</p></div>
+<div class="bot-prix"><b>20 €</b><small>4 captures</small><button class="add" data-id="boutique" type="button" aria-label="Ajouter Boutique au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="15" data-mots="sous-titres vocaux écrit en direct ce qui se dit en vocal, avec traduction. le bot vient dans ton vocal et écrit ce que tu dis dans le chat du salon, pendant que tu parles. en français, ou traduit dans une autre langue. à lancer sur un mac à puce apple avec macos 26 ou plus récent. animation">
-<div class="bot-txt"><h3><a href="bot/sous-titres-vocaux.html">Sous-titres vocaux</a></h3><p>Écrit en direct ce qui se dit en vocal, avec traduction.</p></div>
-<div class="bot-prix"><b>15 €</b><button class="add" data-id="vocal" type="button" aria-label="Ajouter Sous-titres vocaux au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><span class="sans-image"><code>/join</code><code>/start</code><code>/stop</code><code>/leave</code></span></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/sous-titres-vocaux.html">Sous-titres vocaux</a></h3><p>Écrit en direct ce qui se dit en vocal, avec traduction.</p></div>
+<div class="bot-prix"><b>15 €</b><button class="add" data-id="vocal" type="button" aria-label="Ajouter Sous-titres vocaux au panier"><span>Ajouter</span></button></div></div>
 </article></div></section>
 <section class="rayon" id="moyens"><header><h2>De 6 à 12 €</h2><p>Les classiques d’un serveur sérieux.</p></header><div class="grille"><article class="bot" data-cat="engage" data-prix="12" data-mots="économie une monnaie, une boutique et un inventaire pour tes membres. une monnaie du serveur : /daily, /pay, une boutique de rôles et d’objets. animation">
-<div class="bot-txt"><h3><a href="bot/economie.html">Économie</a></h3><p>Une monnaie, une boutique et un inventaire pour tes membres.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>12 €</b><button class="add" data-id="economie" type="button" aria-label="Ajouter Économie au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/economie-boutique.webp" alt="" width="1096" height="407" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/economie.html">Économie</a></h3><p>Une monnaie, une boutique et un inventaire pour tes membres.</p></div>
+<div class="bot-prix"><b>12 €</b><small>2 captures</small><button class="add" data-id="economie" type="button" aria-label="Ajouter Économie au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="support" data-prix="12" data-mots="tickets support un bouton, un salon privé avec le staff, une archive. un bouton « ouvrir un ticket » crée un salon privé avec le staff. fermeture et archivage en un clic. support et staff">
-<div class="bot-txt"><h3><a href="bot/tickets-support.html">Tickets support</a></h3><p>Un bouton, un salon privé avec le staff, une archive.</p><small>4 vraies captures</small></div>
-<div class="bot-prix"><b>12 €</b><button class="add" data-id="tickets" type="button" aria-label="Ajouter Tickets support au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/tickets-panneau.webp" alt="" width="1226" height="540" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/tickets-support.html">Tickets support</a></h3><p>Un bouton, un salon privé avec le staff, une archive.</p></div>
+<div class="bot-prix"><b>12 €</b><small>4 captures</small><button class="add" data-id="tickets" type="button" aria-label="Ajouter Tickets support au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="10" data-mots="anti-spam &amp; anti-raid bloque le spam, les liens suspects et les arrivées massives. détecte le spam, les liens suspects et les arrivées massives, puis réagit tout seul. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/anti-spam-anti-raid.html">Anti-spam &amp; anti-raid</a></h3><p>Bloque le spam, les liens suspects et les arrivées massives.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>10 €</b><button class="add" data-id="antiraid" type="button" aria-label="Ajouter Anti-spam &amp; anti-raid au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/antispam-reglages.webp" alt="" width="916" height="806" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/anti-spam-anti-raid.html">Anti-spam &amp; anti-raid</a></h3><p>Bloque le spam, les liens suspects et les arrivées massives.</p></div>
+<div class="bot-prix"><b>10 €</b><small>1 capture</small><button class="add" data-id="antiraid" type="button" aria-label="Ajouter Anti-spam &amp; anti-raid au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="support" data-prix="10" data-mots="candidatures staff un formulaire pour recruter ton staff, avec réponse en un clic. un formulaire discord (fenêtre pop-up) pour recruter ton staff, avec accepter / refuser. support et staff">
-<div class="bot-txt"><h3><a href="bot/candidatures-staff.html">Candidatures staff</a></h3><p>Un formulaire pour recruter ton staff, avec réponse en un clic.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>10 €</b><button class="add" data-id="candid" type="button" aria-label="Ajouter Candidatures staff au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/candidatures.webp" alt="" width="1096" height="530" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/candidatures-staff.html">Candidatures staff</a></h3><p>Un formulaire pour recruter ton staff, avec réponse en un clic.</p></div>
+<div class="bot-prix"><b>10 €</b><small>1 capture</small><button class="add" data-id="candid" type="button" aria-label="Ajouter Candidatures staff au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="10" data-mots="niveaux &amp; xp on parle, on gagne de l’xp, on débloque des rôles. les membres gagnent de l’xp en parlant, montent de niveau et débloquent des rôles. animation">
-<div class="bot-txt"><h3><a href="bot/niveaux-xp.html">Niveaux &amp; XP</a></h3><p>On parle, on gagne de l’XP, on débloque des rôles.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>10 €</b><button class="add" data-id="xp" type="button" aria-label="Ajouter Niveaux &amp; XP au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img class="entiere" src="assets/preuves/xp-carte.webp" alt="" width="823" height="240" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/niveaux-xp.html">Niveaux &amp; XP</a></h3><p>On parle, on gagne de l’XP, on débloque des rôles.</p></div>
+<div class="bot-prix"><b>10 €</b><small>2 captures</small><button class="add" data-id="xp" type="button" aria-label="Ajouter Niveaux &amp; XP au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="gaming" data-prix="8" data-mots="annonces twitch / youtube prévient ton serveur à chaque live ou vidéo. prévient ton serveur quand tu lances un live ou publies une vidéo. jeux et créateurs">
-<div class="bot-txt"><h3><a href="bot/annonces-twitch-youtube.html">Annonces Twitch / YouTube</a></h3><p>Prévient ton serveur à chaque live ou vidéo.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="stream" type="button" aria-label="Ajouter Annonces Twitch / YouTube au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/annonces-reglages.webp" alt="" width="978" height="822" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/annonces-twitch-youtube.html">Annonces Twitch / YouTube</a></h3><p>Prévient ton serveur à chaque live ou vidéo.</p></div>
+<div class="bot-prix"><b>8 €</b><small>1 capture</small><button class="add" data-id="stream" type="button" aria-label="Ajouter Annonces Twitch / YouTube au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="8" data-mots="logs du serveur messages effacés, départs, sanctions : tout est noté. tout ce qui se passe est noté : messages supprimés ou modifiés, arrivées, départs, sanctions. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/logs-du-serveur.html">Logs du serveur</a></h3><p>Messages effacés, départs, sanctions : tout est noté.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="logs" type="button" aria-label="Ajouter Logs du serveur au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/logs-reglages.webp" alt="" width="958" height="846" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/logs-du-serveur.html">Logs du serveur</a></h3><p>Messages effacés, départs, sanctions : tout est noté.</p></div>
+<div class="bot-prix"><b>8 €</b><small>2 captures</small><button class="add" data-id="logs" type="button" aria-label="Ajouter Logs du serveur au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="gaming" data-prix="8" data-mots="stats osu! / jeux profils, scores et comparaisons osu! sans quitter discord. affiche le profil d’un joueur directement dans discord (osu!, et d’autres jeux selon l’api disponible). jeux et créateurs">
-<div class="bot-txt"><h3><a href="bot/stats-osu-jeux.html">Stats osu! / jeux</a></h3><p>Profils, scores et comparaisons osu! sans quitter Discord.</p></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="osu" type="button" aria-label="Ajouter Stats osu! / jeux au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><span class="sans-image"><code>/osu lier</code><code>/osu delier</code><code>/osu mode</code><code>/osu profil</code><code>/osu recent</code></span></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/stats-osu-jeux.html">Stats osu! / jeux</a></h3><p>Profils, scores et comparaisons osu! sans quitter Discord.</p></div>
+<div class="bot-prix"><b>8 €</b><button class="add" data-id="osu" type="button" aria-label="Ajouter Stats osu! / jeux au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="gaming" data-prix="8" data-mots="suivi des invitations qui a invité qui, avec classement. le bot identifie quelle invitation a servi, tient les compteurs de chaque membre et journalise les arrivées et les départs. les arrivées pendant l’arrêt ne sont pas attribuées au hasard. jeux et créateurs">
-<div class="bot-txt"><h3><a href="bot/suivi-des-invitations.html">Suivi des invitations</a></h3><p>Qui a invité qui, avec classement.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="invites" type="button" aria-label="Ajouter Suivi des invitations au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/invitations-reglages.webp" alt="" width="976" height="820" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/suivi-des-invitations.html">Suivi des invitations</a></h3><p>Qui a invité qui, avec classement.</p></div>
+<div class="bot-prix"><b>8 €</b><small>1 capture</small><button class="add" data-id="invites" type="button" aria-label="Ajouter Suivi des invitations au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="support" data-prix="8" data-mots="tableau d’absences staff le staff déclare ses absences, le tableau se met à jour. le staff signale une absence depuis le tableau : motif, description, dates de départ et de retour. le compteur se met à jour. un salon de logs facultatif reçoit le détail, puis un message vert au retour. support et staff">
-<div class="bot-txt"><h3><a href="bot/tableau-d-absences-staff.html">Tableau d’absences staff</a></h3><p>Le staff déclare ses absences, le tableau se met à jour.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="absences" type="button" aria-label="Ajouter Tableau d’absences staff au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/absences.webp" alt="" width="976" height="490" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/tableau-d-absences-staff.html">Tableau d’absences staff</a></h3><p>Le staff déclare ses absences, le tableau se met à jour.</p></div>
+<div class="bot-prix"><b>8 €</b><small>1 capture</small><button class="add" data-id="absences" type="button" aria-label="Ajouter Tableau d’absences staff au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="8" data-mots="vérification anti-bot un code à recopier avant d’entrer. les robots restent dehors. les nouveaux doivent cliquer et recopier un code avant d’accéder au serveur. fini les comptes robots. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/verification-anti-bot.html">Vérification anti-bot</a></h3><p>Un code à recopier avant d’entrer. Les robots restent dehors.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>8 €</b><button class="add" data-id="verif" type="button" aria-label="Ajouter Vérification anti-bot au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/verification-code.webp" alt="" width="616" height="710" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/verification-anti-bot.html">Vérification anti-bot</a></h3><p>Un code à recopier avant d’entrer. Les robots restent dehors.</p></div>
+<div class="bot-prix"><b>8 €</b><small>2 captures</small><button class="add" data-id="verif" type="button" aria-label="Ajouter Vérification anti-bot au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="6" data-mots="avertissements avertissements, historique et sanctions automatiques. un système de /warn avec historique et sanctions automatiques au bout de x avertissements. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/avertissements.html">Avertissements</a></h3><p>Avertissements, historique et sanctions automatiques.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>6 €</b><button class="add" data-id="warns" type="button" aria-label="Ajouter Avertissements au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/avertissements-reglages.webp" alt="" width="1096" height="744" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/avertissements.html">Avertissements</a></h3><p>Avertissements, historique et sanctions automatiques.</p></div>
+<div class="bot-prix"><b>6 €</b><small>1 capture</small><button class="add" data-id="warns" type="button" aria-label="Ajouter Avertissements au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="6" data-mots="giveaways un bouton pour participer, un tirage au sort automatique. organise des concours : un bouton pour participer, un tirage au sort automatique à la fin. animation">
-<div class="bot-txt"><h3><a href="bot/giveaways.html">Giveaways</a></h3><p>Un bouton pour participer, un tirage au sort automatique.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>6 €</b><button class="add" data-id="giveaways" type="button" aria-label="Ajouter Giveaways au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/giveaway.webp" alt="" width="490" height="338" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/giveaways.html">Giveaways</a></h3><p>Un bouton pour participer, un tirage au sort automatique.</p></div>
+<div class="bot-prix"><b>6 €</b><small>2 captures</small><button class="add" data-id="giveaways" type="button" aria-label="Ajouter Giveaways au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="6" data-mots="modération bannir, expulser, rendre muet, nettoyer, avec confirmation. les commandes essentielles du staff : /ban, /kick, /timeout, /clear, avec raison et confirmation. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/moderation.html">Modération</a></h3><p>Bannir, expulser, rendre muet, nettoyer, avec confirmation.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>6 €</b><button class="add" data-id="moderation" type="button" aria-label="Ajouter Modération au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/moderation-reglages.webp" alt="" width="1096" height="751" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/moderation.html">Modération</a></h3><p>Bannir, expulser, rendre muet, nettoyer, avec confirmation.</p></div>
+<div class="bot-prix"><b>6 €</b><small>1 capture</small><button class="add" data-id="moderation" type="button" aria-label="Ajouter Modération au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="accueil" data-prix="6" data-mots="rôles à boutons chacun choisit ses rôles en un clic. un panneau propre où les membres choisissent leurs rôles en un clic (jeux, notifs, couleurs…). il donne aussi automatiquement des rôles aux nouveaux membres. accueil et rôles">
-<div class="bot-txt"><h3><a href="bot/roles-a-boutons.html">Rôles à boutons</a></h3><p>Chacun choisit ses rôles en un clic.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>6 €</b><button class="add" data-id="reactroles" type="button" aria-label="Ajouter Rôles à boutons au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/roles-reglages.webp" alt="" width="1096" height="840" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/roles-a-boutons.html">Rôles à boutons</a></h3><p>Chacun choisit ses rôles en un clic.</p></div>
+<div class="bot-prix"><b>6 €</b><small>1 capture</small><button class="add" data-id="reactroles" type="button" aria-label="Ajouter Rôles à boutons au panier"><span>Ajouter</span></button></div></div>
 </article></div></section>
 <section class="rayon" id="petits"><header><h2>De 2 à 5 €</h2><p>Les petits prix, qui rendent service tous les jours.</p></header><div class="grille"><article class="bot" data-cat="engage" data-prix="5" data-mots="anniversaires le bon message le bon jour, avec un rôle pour l’occasion. le bot souhaite les anniversaires automatiquement et peut donner un rôle pour la journée. animation">
-<div class="bot-txt"><h3><a href="bot/anniversaires.html">Anniversaires</a></h3><p>Le bon message le bon jour, avec un rôle pour l’occasion.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>5 €</b><button class="add" data-id="anniv" type="button" aria-label="Ajouter Anniversaires au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/anniversaire-apercu.webp" alt="" width="1096" height="408" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/anniversaires.html">Anniversaires</a></h3><p>Le bon message le bon jour, avec un rôle pour l’occasion.</p></div>
+<div class="bot-prix"><b>5 €</b><small>2 captures</small><button class="add" data-id="anniv" type="button" aria-label="Ajouter Anniversaires au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="accueil" data-prix="5" data-mots="bienvenue &amp; départ un bel accueil à l’arrivée, un mot au départ. un message d’accueil soigné (embed + bannière) quand quelqu’un arrive, et un message quand il part. accueil et rôles">
-<div class="bot-txt"><h3><a href="bot/bienvenue-depart.html">Bienvenue &amp; départ</a></h3><p>Un bel accueil à l’arrivée, un mot au départ.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>5 €</b><button class="add" data-id="bienvenue" type="button" aria-label="Ajouter Bienvenue &amp; départ au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/bienvenue-apercu.webp" alt="" width="1096" height="549" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/bienvenue-depart.html">Bienvenue &amp; départ</a></h3><p>Un bel accueil à l’arrivée, un mot au départ.</p></div>
+<div class="bot-prix"><b>5 €</b><small>1 capture</small><button class="add" data-id="bienvenue" type="button" aria-label="Ajouter Bienvenue &amp; départ au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="utils" data-prix="5" data-mots="commandes personnalisées (×5) cinq commandes à toi, avec tes réponses. 5 commandes simples à toi : /règles, /ip, /liens, /planning… avec la réponse que tu veux. outils">
-<div class="bot-txt"><h3><a href="bot/commandes-personnalisees-5.html">Commandes personnalisées (×5)</a></h3><p>Cinq commandes à toi, avec tes réponses.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>5 €</b><button class="add" data-id="custom" type="button" aria-label="Ajouter Commandes personnalisées (×5) au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/commande-perso.webp" alt="" width="636" height="278" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/commandes-personnalisees-5.html">Commandes personnalisées (×5)</a></h3><p>Cinq commandes à toi, avec tes réponses.</p></div>
+<div class="bot-prix"><b>5 €</b><small>1 capture</small><button class="add" data-id="custom" type="button" aria-label="Ajouter Commandes personnalisées (×5) au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="utils" data-prix="5" data-mots="créateur d’embeds de beaux messages sans écrire une ligne de code. crée de beaux messages (règlement, infos, annonces) sans coder, avec une commande. outils">
-<div class="bot-txt"><h3><a href="bot/createur-d-embeds.html">Créateur d’embeds</a></h3><p>De beaux messages sans écrire une ligne de code.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>5 €</b><button class="add" data-id="embed" type="button" aria-label="Ajouter Créateur d’embeds au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/embed-apercu.webp" alt="" width="976" height="508" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/createur-d-embeds.html">Créateur d’embeds</a></h3><p>De beaux messages sans écrire une ligne de code.</p></div>
+<div class="bot-prix"><b>5 €</b><small>1 capture</small><button class="add" data-id="embed" type="button" aria-label="Ajouter Créateur d’embeds au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="5" data-mots="suggestions les membres proposent, la communauté vote, tu tranches. les membres proposent des idées, la communauté vote, le staff accepte ou refuse. animation">
-<div class="bot-txt"><h3><a href="bot/suggestions.html">Suggestions</a></h3><p>Les membres proposent, la communauté vote, tu tranches.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>5 €</b><button class="add" data-id="suggestions" type="button" aria-label="Ajouter Suggestions au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/suggestion.webp" alt="" width="1096" height="384" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/suggestions.html">Suggestions</a></h3><p>Les membres proposent, la communauté vote, tu tranches.</p></div>
+<div class="bot-prix"><b>5 €</b><small>1 capture</small><button class="add" data-id="suggestions" type="button" aria-label="Ajouter Suggestions au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="support" data-prix="4" data-mots="activité du staff qui est vraiment actif dans ton équipe, chaque semaine. le bot compte les messages, le temps en vocal et les tickets de chaque membre du staff, puis envoie un bilan chaque semaine. support et staff">
-<div class="bot-txt"><h3><a href="bot/activite-du-staff.html">Activité du staff</a><span class="neuf">Nouveau</span></h3><p>Qui est vraiment actif dans ton équipe, chaque semaine.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>4 €</b><button class="add" data-id="staffactif" type="button" aria-label="Ajouter Activité du staff au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/staff-1-bilan.webp" alt="" width="760" height="412" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/activite-du-staff.html">Activité du staff</a><span class="neuf">Nouveau</span></h3><p>Qui est vraiment actif dans ton équipe, chaque semaine.</p></div>
+<div class="bot-prix"><b>4 €</b><small>2 captures</small><button class="add" data-id="staffactif" type="button" aria-label="Ajouter Activité du staff au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="utils" data-prix="4" data-mots="compteurs de membres le nombre de membres et de boosts affiché en salon. des salons qui affichent en direct le nombre de membres, de boosts… outils">
-<div class="bot-txt"><h3><a href="bot/compteurs-de-membres.html">Compteurs de membres</a></h3><p>Le nombre de membres et de boosts affiché en salon.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>4 €</b><button class="add" data-id="compteurs" type="button" aria-label="Ajouter Compteurs de membres au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/compteurs-salons.webp" alt="" width="666" height="284" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/compteurs-de-membres.html">Compteurs de membres</a></h3><p>Le nombre de membres et de boosts affiché en salon.</p></div>
+<div class="bot-prix"><b>4 €</b><small>2 captures</small><button class="add" data-id="compteurs" type="button" aria-label="Ajouter Compteurs de membres au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="4" data-mots="sondages des votes en boutons, résultats en direct. des sondages en boutons avec résultats en barres, mis à jour en direct. animation">
-<div class="bot-txt"><h3><a href="bot/sondages.html">Sondages</a></h3><p>Des votes en boutons, résultats en direct.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>4 €</b><button class="add" data-id="sondages" type="button" aria-label="Ajouter Sondages au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/sondage.webp" alt="" width="1096" height="518" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/sondages.html">Sondages</a></h3><p>Des votes en boutons, résultats en direct.</p></div>
+<div class="bot-prix"><b>4 €</b><small>1 capture</small><button class="add" data-id="sondages" type="button" aria-label="Ajouter Sondages au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="accueil" data-prix="3" data-mots="message de boost un merci automatique à chaque boost. un embed de remerciement quand quelqu’un booste le serveur. image facultative, couleur au choix. accueil et rôles">
-<div class="bot-txt"><h3><a href="bot/message-de-boost.html">Message de boost</a></h3><p>Un merci automatique à chaque boost.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>3 €</b><button class="add" data-id="boost" type="button" aria-label="Ajouter Message de boost au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/boost-apercu.webp" alt="" width="1096" height="466" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/message-de-boost.html">Message de boost</a></h3><p>Un merci automatique à chaque boost.</p></div>
+<div class="bot-prix"><b>3 €</b><small>1 capture</small><button class="add" data-id="boost" type="button" aria-label="Ajouter Message de boost au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="utils" data-prix="3" data-mots="rappel personnalisé des rappels uniques ou répétés, en privé ou en salon. un rappel avec un nom, un texte, une image facultative, une couleur d’embed, et un horaire (chaque jour, chaque semaine, ou un intervalle). outils">
-<div class="bot-txt"><h3><a href="bot/rappel-personnalise.html">Rappel personnalisé</a></h3><p>Des rappels uniques ou répétés, en privé ou en salon.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>3 €</b><button class="add" data-id="rappels" type="button" aria-label="Ajouter Rappel personnalisé au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/rappels-liste.webp" alt="" width="958" height="500" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/rappel-personnalise.html">Rappel personnalisé</a></h3><p>Des rappels uniques ou répétés, en privé ou en salon.</p></div>
+<div class="bot-prix"><b>3 €</b><small>2 captures</small><button class="add" data-id="rappels" type="button" aria-label="Ajouter Rappel personnalisé au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="secu" data-prix="3" data-mots="sauvegarde de serveur remet salons et rôles en place après un raid. le bot copie les rôles, les salons et les permissions. après un raid ou une erreur, il montre ce qui a disparu et le remet en place. modération et sécurité">
-<div class="bot-txt"><h3><a href="bot/sauvegarde-de-serveur.html">Sauvegarde de serveur</a><span class="neuf">Nouveau</span></h3><p>Remet salons et rôles en place après un raid.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>3 €</b><button class="add" data-id="sauvegarde" type="button" aria-label="Ajouter Sauvegarde de serveur au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/sauvegarde-1-comparaison.webp" alt="" width="1060" height="784" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/sauvegarde-de-serveur.html">Sauvegarde de serveur</a><span class="neuf">Nouveau</span></h3><p>Remet salons et rôles en place après un raid.</p></div>
+<div class="bot-prix"><b>3 €</b><small>1 capture</small><button class="add" data-id="sauvegarde" type="button" aria-label="Ajouter Sauvegarde de serveur au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="3" data-mots="traduction des messages un drapeau en réaction, et le message est traduit. un membre réagit avec un drapeau, la traduction arrive en réponse. pratique quand ton serveur accueille des gens qui ne parlent pas français. animation">
-<div class="bot-txt"><h3><a href="bot/traduction-des-messages.html">Traduction des messages</a><span class="neuf">Nouveau</span></h3><p>Un drapeau en réaction, et le message est traduit.</p><small>1 vraie capture</small></div>
-<div class="bot-prix"><b>3 €</b><button class="add" data-id="traduction" type="button" aria-label="Ajouter Traduction des messages au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/traduction-1-drapeaux.webp" alt="" width="1210" height="572" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/traduction-des-messages.html">Traduction des messages</a><span class="neuf">Nouveau</span></h3><p>Un drapeau en réaction, et le message est traduit.</p></div>
+<div class="bot-prix"><b>3 €</b><small>1 capture</small><button class="add" data-id="traduction" type="button" aria-label="Ajouter Traduction des messages au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="utils" data-prix="2" data-mots="démarrage automatique avec le pc le bot se lance tout seul quand l’ordinateur démarre. scripts et guide pour lancer le bot quand windows ou macos ouvre la session. le bot s’arrête si l’ordinateur s’éteint. ce n’est pas un hébergement. outils">
-<div class="bot-txt"><h3><a href="bot/demarrage-automatique-avec-le-pc.html">Démarrage automatique avec le PC</a></h3><p>Le bot se lance tout seul quand l’ordinateur démarre.</p></div>
-<div class="bot-prix"><b>2 €</b><button class="add" data-id="autostart" type="button" aria-label="Ajouter Démarrage automatique avec le PC au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><span class="sans-image"><code>ACTIVER le démarrage automatique</code><code>ÉTAT du bot</code><code>DÉSACTIVER le démarrage automatique</code></span></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/demarrage-automatique-avec-le-pc.html">Démarrage automatique avec le PC</a></h3><p>Le bot se lance tout seul quand l’ordinateur démarre.</p></div>
+<div class="bot-prix"><b>2 €</b><button class="add" data-id="autostart" type="button" aria-label="Ajouter Démarrage automatique avec le PC au panier"><span>Ajouter</span></button></div></div>
 </article><article class="bot" data-cat="engage" data-prix="2" data-mots="salons vocaux temporaires chaque membre crée son vocal, il s’efface une fois vide. un membre entre dans « créer mon salon » et reçoit son propre vocal. le salon disparaît quand il est vide. animation">
-<div class="bot-txt"><h3><a href="bot/salons-vocaux-temporaires.html">Salons vocaux temporaires</a><span class="neuf">Nouveau</span></h3><p>Chaque membre crée son vocal, il s’efface une fois vide.</p><small>2 vraies captures</small></div>
-<div class="bot-prix"><b>2 €</b><button class="add" data-id="voctemp" type="button" aria-label="Ajouter Salons vocaux temporaires au panier"><span>Ajouter</span></button></div>
+<div class="bot-img"><img src="assets/preuves/vocal-1-panneau.webp" alt="" width="1060" height="544" loading="lazy"></div>
+<div class="bot-bas"><div class="bot-txt"><h3><a href="bot/salons-vocaux-temporaires.html">Salons vocaux temporaires</a><span class="neuf">Nouveau</span></h3><p>Chaque membre crée son vocal, il s’efface une fois vide.</p></div>
+<div class="bot-prix"><b>2 €</b><small>2 captures</small><button class="add" data-id="voctemp" type="button" aria-label="Ajouter Salons vocaux temporaires au panier"><span>Ajouter</span></button></div></div>
 </article></div></section>
     </div>
+    <p class="suite"><button class="btn btn-ghost" type="button" data-suite hidden></button></p>
     <p class="mod-empty">Aucun bot ne correspond. <button type="button" class="lien" data-tout>Tout afficher</button></p>
   </div>
 </section>
@@ -193,7 +227,7 @@
 <div class="toast" role="status" aria-live="polite"></div>
 <div class="bar" hidden><span data-bar-text></span><a class="btn" href="composer.html#panier">Voir mon panier</a></div>
 <script src="assets/commun.js?v=3"></script>
-<script src="assets/catalogue.js?v=4"></script>
-<script src="assets/dcas-v2.js?v=12"></script>
+<script src="assets/catalogue.js?v=5"></script>
+<script src="assets/dcas-v2.js?v=13"></script>
 </body>
 </html>

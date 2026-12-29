@@ -7,182 +7,185 @@ window.DCAS = {
   "antidoublons": {
    "name": "Anti-doublons",
    "price": 30,
-   "page": "anti-doublons.html"
+   "page": "bot/anti-doublons.html"
   },
   "avatars": {
    "name": "Avatars interdits",
    "price": 20,
-   "page": "avatars-interdits.html"
+   "page": "bot/avatars-interdits.html"
   },
   "boutique": {
    "name": "Boutique",
    "price": 20,
-   "page": "boutique.html"
+   "page": "bot/boutique.html"
   },
   "vocal": {
    "name": "Sous-titres vocaux",
    "price": 15,
-   "page": "sous-titres-vocaux.html"
+   "page": "bot/sous-titres-vocaux.html"
   },
   "economie": {
    "name": "Économie",
    "price": 12,
-   "page": "economie.html"
+   "page": "bot/economie.html"
   },
   "tickets": {
    "name": "Tickets support",
    "price": 12,
-   "page": "tickets-support.html"
+   "page": "bot/tickets-support.html"
   },
   "antiraid": {
    "name": "Anti-spam & anti-raid",
    "price": 10,
-   "page": "anti-spam-anti-raid.html"
+   "page": "bot/anti-spam-anti-raid.html"
   },
   "candid": {
    "name": "Candidatures staff",
    "price": 10,
-   "page": "candidatures-staff.html"
+   "page": "bot/candidatures-staff.html"
   },
   "xp": {
    "name": "Niveaux & XP",
    "price": 10,
-   "page": "niveaux-xp.html"
+   "page": "bot/niveaux-xp.html"
   },
   "stream": {
    "name": "Annonces Twitch / YouTube",
    "price": 8,
-   "page": "annonces-twitch-youtube.html"
+   "page": "bot/annonces-twitch-youtube.html"
   },
   "logs": {
    "name": "Logs du serveur",
    "price": 8,
-   "page": "logs-du-serveur.html"
+   "page": "bot/logs-du-serveur.html"
   },
   "osu": {
    "name": "Stats osu! / jeux",
    "price": 8,
-   "page": "stats-osu-jeux.html"
+   "page": "bot/stats-osu-jeux.html"
   },
   "invites": {
    "name": "Suivi des invitations",
    "price": 8,
-   "page": "suivi-des-invitations.html"
+   "page": "bot/suivi-des-invitations.html"
   },
   "absences": {
    "name": "Tableau d’absences staff",
    "price": 8,
-   "page": "tableau-d-absences-staff.html"
+   "page": "bot/tableau-d-absences-staff.html"
   },
   "verif": {
    "name": "Vérification anti-bot",
    "price": 8,
-   "page": "verification-anti-bot.html"
+   "page": "bot/verification-anti-bot.html"
   },
   "warns": {
    "name": "Avertissements",
    "price": 6,
-   "page": "avertissements.html"
+   "page": "bot/avertissements.html"
   },
   "giveaways": {
    "name": "Giveaways",
    "price": 6,
-   "page": "giveaways.html"
+   "page": "bot/giveaways.html"
   },
   "moderation": {
    "name": "Modération",
    "price": 6,
-   "page": "moderation.html"
+   "page": "bot/moderation.html"
   },
   "reactroles": {
    "name": "Rôles à boutons",
    "price": 6,
-   "page": "roles-a-boutons.html"
+   "page": "bot/roles-a-boutons.html"
   },
   "anniv": {
    "name": "Anniversaires",
    "price": 5,
-   "page": "anniversaires.html"
+   "page": "bot/anniversaires.html"
   },
   "bienvenue": {
    "name": "Bienvenue & départ",
    "price": 5,
-   "page": "bienvenue-depart.html"
+   "page": "bot/bienvenue-depart.html"
   },
   "custom": {
    "name": "Commandes personnalisées (×5)",
    "price": 5,
-   "page": "commandes-personnalisees-5.html"
+   "page": "bot/commandes-personnalisees-5.html"
   },
   "embed": {
    "name": "Créateur d’embeds",
    "price": 5,
-   "page": "createur-d-embeds.html"
+   "page": "bot/createur-d-embeds.html"
   },
   "suggestions": {
    "name": "Suggestions",
    "price": 5,
-   "page": "suggestions.html"
+   "page": "bot/suggestions.html"
   },
   "staffactif": {
    "name": "Activité du staff",
    "price": 4,
-   "page": "activite-du-staff.html"
+   "page": "bot/activite-du-staff.html"
   },
   "compteurs": {
    "name": "Compteurs de membres",
    "price": 4,
-   "page": "compteurs-de-membres.html"
+   "page": "bot/compteurs-de-membres.html"
   },
   "sondages": {
    "name": "Sondages",
    "price": 4,
-   "page": "sondages.html"
+   "page": "bot/sondages.html"
   },
   "boost": {
    "name": "Message de boost",
    "price": 3,
-   "page": "message-de-boost.html"
+   "page": "bot/message-de-boost.html"
   },
   "rappels": {
    "name": "Rappel personnalisé",
    "price": 3,
-   "page": "rappel-personnalise.html"
+   "page": "bot/rappel-personnalise.html"
   },
   "sauvegarde": {
    "name": "Sauvegarde de serveur",
    "price": 3,
-   "page": "sauvegarde-de-serveur.html"
+   "page": "bot/sauvegarde-de-serveur.html"
   },
   "traduction": {
    "name": "Traduction des messages",
    "price": 3,
-   "page": "traduction-des-messages.html"
+   "page": "bot/traduction-des-messages.html"
   },
   "autostart": {
    "name": "Démarrage automatique avec le PC",
    "price": 2,
-   "page": "demarrage-automatique-avec-le-pc.html"
+   "page": "bot/demarrage-automatique-avec-le-pc.html"
   },
   "voctemp": {
    "name": "Salons vocaux temporaires",
    "price": 2,
-   "page": "salons-vocaux-temporaires.html"
+   "page": "bot/salons-vocaux-temporaires.html"
   },
   "themeperso": {
    "name": "Thème Discord personnalisé (Vencord)",
    "price": 8,
-   "solo": true
+   "solo": true,
+   "page": "theme/theme-discord-personnalise.html"
   },
   "fauxbadges": {
    "name": "Faux badges de profil (thème Vencord)",
    "price": 5,
-   "solo": true
+   "solo": true,
+   "page": "theme/faux-badges-de-profil.html"
   },
   "badgesserveur": {
    "name": "Faux badges de serveur (thème Vencord)",
    "price": 5,
-   "solo": true
+   "solo": true,
+   "page": "theme/faux-badges-de-serveur.html"
   }
  },
  "packs": [

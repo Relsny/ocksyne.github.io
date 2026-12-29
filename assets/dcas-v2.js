@@ -8,10 +8,10 @@
   var eur = function (n) { return String(n) + ' €'; };
 
   /* Avant, tout était sur une seule page : les anciens liens mènent à la bonne page */
-  if (/(^|\/)(index\.html)?$/.test(location.pathname) && location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) {
-    var ANCIENS = { modules: 'bots.html', packs: 'packs.html', composeur: 'composer.html', panier: 'composer.html', comment: 'aide.html#comment', livraison: 'aide.html#livraison', token: 'aide.html#token', hebergement: 'aide.html#hebergement', 'm-fauxbadges': 'autres-services.html#m-fauxbadges', 'm-badgesserveur': 'autres-services.html#m-badgesserveur' };
+  if (/(^|\/)(index\.html|autres-services\.html)?$/.test(location.pathname) && location.hash.length > 1 && !document.getElementById(location.hash.slice(1))) {
+    var ANCIENS = { modules: 'bots.html', packs: 'packs.html', composeur: 'composer.html', panier: 'composer.html', comment: 'aide.html#comment', livraison: 'aide.html#livraison', token: 'aide.html#token', hebergement: 'aide.html#hebergement' };
     var cle = location.hash.slice(1);
-    var vers = ANCIENS[cle] || (data.modules[cle.slice(2)] && cle.indexOf('m-') === 0 && 'bot/' + data.modules[cle.slice(2)].page);
+    var vers = ANCIENS[cle] || (data.modules[cle.slice(2)] && cle.indexOf('m-') === 0 && data.modules[cle.slice(2)].page);
     if (vers) location.replace(vers);
   }
 
@@ -41,56 +41,63 @@
     rv.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* Catalogue : rayon, budget, mot cherché et ordre. L’adresse suit, pour pouvoir partager un tri. */
+  /* Catalogue : une tranche de prix à la fois. Un rayon ou un mot cherche dans toutes. L’adresse suit. */
   var rayons = $('[data-rayons]');
   if (rayons) (function () {
     var boutons = $$('[data-rayon]');
-    var budget = $('[data-budget]');
+    var onglets = $$('[data-tranche]');
     var ordre = $('[data-ordre]');
     var cherche = $('[data-cherche]');
+    var suite = $('[data-suite]');
     var fiches = $$('.bot');
     var groupes = $$('.rayon');
     var simple = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var existe = function (liste, nom, valeur) { return liste.some(function (b) { return b.getAttribute(nom) === valeur; }); };
     fiches.forEach(function (f) { f.mots = simple(f.getAttribute('data-mots')); f.prix = Number(f.getAttribute('data-prix')); });
     var lu = new URLSearchParams(location.search);
-    var rayon = boutons.some(function (b) { return b.getAttribute('data-rayon') === lu.get('rayon'); }) ? lu.get('rayon') : '';
-    if (lu.get('max')) budget.value = lu.get('max');
-    if (budget.selectedIndex < 0) budget.value = '';
+    var rayon = existe(boutons, 'data-rayon', lu.get('rayon')) ? lu.get('rayon') : '';
     if (lu.get('ordre') === 'bas') ordre.value = 'bas';
     if (lu.get('mot')) cherche.value = lu.get('mot');
+    var premiere = function () { return groupes[ordre.value === 'bas' ? groupes.length - 1 : 0].id; };
+    var tranche = lu.get('prix') === 'tous' || rayon || cherche.value ? '' : (existe(onglets, 'data-tranche', lu.get('prix')) ? lu.get('prix') : premiere());
     var trier = function () {
       var sens = ordre.value === 'bas' ? 1 : -1;
-      groupes.slice().sort(function (a, b) { return sens * (Number(a.querySelector('.bot').getAttribute('data-prix')) - Number(b.querySelector('.bot').getAttribute('data-prix'))); }).forEach(function (g) {
+      (sens === 1 ? groupes.slice().reverse() : groupes).forEach(function (g) {
         rayons.appendChild(g);
         var grille = g.querySelector('.grille');
         fiches.filter(function (f) { return grille.contains(f); }).sort(function (a, b) { return sens * (a.prix - b.prix); }).forEach(function (f) { grille.appendChild(f); });
       });
     };
     var montrer = function () {
-      var max = Number(budget.value) || Infinity;
       var mots = simple(cherche.value).split(/\s+/).filter(Boolean);
       var n = 0;
       fiches.forEach(function (f) {
-        var ok = (!rayon || f.getAttribute('data-cat') === rayon) && f.prix <= max && mots.every(function (m) { return f.mots.indexOf(m) !== -1; });
+        var ok = (!rayon || f.getAttribute('data-cat') === rayon) && mots.every(function (m) { return f.mots.indexOf(m) !== -1; }) && (!tranche || f.closest('.rayon').id === tranche);
         f.hidden = !ok;
         if (ok) n++;
       });
       groupes.forEach(function (g) { g.hidden = !g.querySelector('.bot:not([hidden])'); });
       boutons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rayon') === rayon ? 'true' : 'false'); });
+      onglets.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tranche') === tranche ? 'true' : 'false'); });
       $('[data-compte]').textContent = n + (n > 1 ? ' bots' : ' bot');
       $('.mod-empty').style.display = n ? 'none' : 'block';
+      var rang = ordre.value === 'bas' ? groupes.slice().reverse() : groupes;
+      var apres = tranche && rang[rang.map(function (g) { return g.id; }).indexOf(tranche) + 1];
+      suite.hidden = !apres;
+      if (apres) { suite.textContent = 'Page suivante : ' + apres.querySelector('h2').textContent.replace('De', 'de'); suite.vers = apres.id; }
       var q = new URLSearchParams();
       if (rayon) q.set('rayon', rayon);
-      if (budget.value) q.set('max', budget.value);
+      if (tranche !== premiere() && !rayon && !mots.length) q.set('prix', tranche || 'tous');
       if (ordre.value === 'bas') q.set('ordre', 'bas');
       if (cherche.value.trim()) q.set('mot', cherche.value.trim());
       try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* ouvert depuis un fichier */ }
     };
-    boutons.forEach(function (b) { b.addEventListener('click', function () { rayon = b.getAttribute('data-rayon'); montrer(); }); });
-    budget.addEventListener('change', montrer);
-    cherche.addEventListener('input', montrer);
-    ordre.addEventListener('change', function () { trier(); montrer(); });
-    $('[data-tout]').addEventListener('click', function () { rayon = ''; budget.value = ''; cherche.value = ''; montrer(); });
+    boutons.forEach(function (b) { b.addEventListener('click', function () { rayon = b.getAttribute('data-rayon'); tranche = rayon || cherche.value ? '' : premiere(); montrer(); }); });
+    onglets.forEach(function (b) { b.addEventListener('click', function () { tranche = b.getAttribute('data-tranche'); montrer(); }); });
+    suite.addEventListener('click', function () { tranche = suite.vers; montrer(); $('.tranches').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+    cherche.addEventListener('input', function () { tranche = rayon || cherche.value.trim() ? '' : premiere(); montrer(); });
+    ordre.addEventListener('change', function () { trier(); if (tranche) tranche = premiere(); montrer(); });
+    $('[data-tout]').addEventListener('click', function () { rayon = ''; tranche = ''; cherche.value = ''; montrer(); });
     if (ordre.value === 'bas') trier();
     montrer();
   })();
