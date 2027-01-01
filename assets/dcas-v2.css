@@ -542,6 +542,12 @@ footer a{color:var(--ink-2)}
 .bot-img .entiere{object-fit:contain;object-position:50% 50%;padding:0 12px}
 .sans-image{display:flex;flex-direction:column;justify-content:center;gap:9px;height:100%;padding:22px;color:#8f9197;font-size:15px}
 .sans-image code{font:500 14px/1.3 "SF Mono",ui-monospace,Menlo,Consolas,monospace;color:#d6d7da}
+.top-recommande{display:inline-flex;align-items:center;gap:7px;padding:8px 14px 8px 11px;border-radius:999px;background:#177a42;color:#fff;font:600 15px/1.2 var(--text)}
+.top-recommande svg{flex:none}
+.bot.top .bot-img{position:relative;border:3px solid #177a42}
+.bot-img .top-recommande{position:absolute;right:0;top:0;border-radius:0 0 0 12px;padding:5px 9px 8px 10px;font-size:14px;gap:5px}
+.produit p.top-recommande{margin-bottom:18px;font-size:17px;padding:10px 18px 10px 14px}
+.achat.top{border:3px solid #177a42}
 .bot-bas{display:flex;justify-content:space-between;gap:14px;padding-top:14px}
 .bot-txt{min-width:0}
 .bot h3{font-size:19px;line-height:1.2;letter-spacing:-.01em}

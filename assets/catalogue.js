@@ -169,17 +169,17 @@ window.DCAS = {
    "price": 2,
    "page": "bot/salons-vocaux-temporaires.html"
   },
-  "themeperso": {
-   "name": "Thème Discord personnalisé (Vencord)",
-   "price": 8,
-   "solo": true,
-   "page": "theme/theme-discord-personnalise.html"
-  },
   "fauxbadges": {
    "name": "Faux badges de profil (thème Vencord)",
    "price": 5,
    "solo": true,
    "page": "theme/faux-badges-de-profil.html"
+  },
+  "themeperso": {
+   "name": "Thème Discord personnalisé (Vencord)",
+   "price": 8,
+   "solo": true,
+   "page": "theme/theme-discord-personnalise.html"
   },
   "badgesserveur": {
    "name": "Faux badges de serveur (thème Vencord)",
