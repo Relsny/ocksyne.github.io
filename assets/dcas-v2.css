@@ -343,7 +343,7 @@ footer a{color:var(--ink-2)}
 .proof .proof-row.is-carousel figure{flex:none;scroll-snap-align:start}
 .proof .proof-row.is-carousel img,.proof .proof-row.is-carousel video{width:auto;height:auto;aspect-ratio:auto;max-height:392px;max-width:min(960px,calc(88vw - 50px))}
 /* Place réservée avant le chargement : la page ne glisse pas quand on arrive par un lien direct */
-.proof .proof-row.is-carousel img[style]{width:min(calc(var(--w) * 1px),960px,calc(88vw - 50px),calc(392px * var(--w) / var(--h)));max-height:none;aspect-ratio:var(--w)/var(--h)}
+.proof .proof-row.is-carousel img[style]{width:min(calc(var(--w) * 1px),960px,calc(88vw - 50px),calc(392px * var(--w) / var(--h)));max-height:none;aspect-ratio:var(--w)/var(--h);object-fit:cover}
 .proof-row.shots{grid-template-columns:repeat(2,minmax(0,1fr))}
 .proof .proof-row.shots img{height:auto;aspect-ratio:auto}
 .proof .proof-row.shots img[style]{aspect-ratio:var(--w)/var(--h)}
@@ -551,8 +551,7 @@ footer a{color:var(--ink-2)}
 /* Reflet qui traverse l'offre recommandée */
 .reflet{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
 .bot-img .reflet{border-radius:14px}
-.proof .reflet{border-radius:12px}
-.bot-img .reflet::after,.proof .reflet::after{content:"";position:absolute;inset:0;border:3px solid #177a42;border-radius:inherit}
+.bot-img .reflet::after{content:"";position:absolute;inset:0;border:3px solid #177a42;border-radius:inherit}
 .reflet::before{content:"";position:absolute;z-index:1;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 30%,rgba(255,255,255,.6) 50%,rgba(255,255,255,.16) 70%,transparent);transform:translateX(-130%) skewX(-18deg);animation:reflet 3.6s ease-in-out infinite}
 @keyframes reflet{0%{transform:translateX(-130%) skewX(-18deg)}45%,100%{transform:translateX(260%) skewX(-18deg)}}
 @media (prefers-reduced-motion:reduce){.reflet::before{display:none}}
