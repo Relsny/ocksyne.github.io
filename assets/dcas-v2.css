@@ -352,6 +352,10 @@ footer a{color:var(--ink-2)}
 @media (max-width:760px){.proof-row{grid-template-columns:1fr}.proof figure.tall{width:100%;max-width:300px}.proof-aside{grid-column:auto}}
 
 .proof a{display:block;border-radius:12px;cursor:zoom-in}
+.proof a:has(.repere){position:relative;width:fit-content}
+.repere{position:absolute;top:6%;left:45%;padding:7px 14px;border-radius:999px;font:600 15px/1.2 var(--text);pointer-events:none}
+.repere.avant{background:#fff;color:#101114}
+.repere.apres{background:#177a42;color:#fff}
 .proof a img{transition:border-color .25s}
 .proof a:hover img{border-color:var(--ink)}
 
